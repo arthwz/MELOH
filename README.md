@@ -38,6 +38,14 @@ Exportar do Figma (JPG, largura 1200 px) com estes nomes:
 
 Para aplicar: Supabase › SQL Editor › colar o arquivo › Run.
 
+## Frete (SuperFrete)
+
+- `POST /api/frete` com `{ cep, quantidade }` → opções (PAC, SEDEX…) com preço e prazo total (3 dias de produção + transporte).
+- Frete grátis acima de R$ 700 na opção mais barata.
+- Seguro com o valor das bolsas (a MELÔH devolve o valor em caso de extravio).
+- Medidas e peso da caixa em `shared/loja.ts` › `EMBALAGEM` — **provisórios, confirmar**.
+- Sandbox: `SUPERFRETE_API_URL=https://sandbox.superfrete.com`. Produção: `https://api.superfrete.com` com o token de produção.
+
 ## Segurança
 
 - Chaves e tokens só em `.env.local` (no computador) e em Vercel › Settings › Environment Variables. Nunca no código, no GitHub ou em chat.
@@ -48,7 +56,7 @@ Para aplicar: Supabase › SQL Editor › colar o arquivo › Run.
 
 1. ✅ Base: tokens do Figma, rotas, cabeçalho/rodapé, Home, Produto por cor, Sacola
 2. ✅ Supabase: tabelas e RLS (`supabase/migrations`)
-3. Frete (SuperFrete)
+3. ✅ Frete (SuperFrete) — `api/frete.ts`; testes em `tests/` (`npm test`)
 4. Pagamento (Mercado Pago) + webhook
 5. E-mails, acompanhar pedido, páginas legais, quiz
 6. Publicação na Vercel (teste → produção)

@@ -2,10 +2,11 @@ import { Link } from 'react-router'
 import { CATALOGO } from '../data/catalogo'
 import { PRECO_BOLSA, DESCONTO_PIX, FRETE_GRATIS_ACIMA, reais, slugCor } from '../../shared/loja'
 import Foto from '../components/Foto'
+import CalculoFrete from '../components/CalculoFrete'
 import { useSacola } from '../state/sacola'
 
 export default function Sacola() {
-  const { itens, remover, alterarQuantidade, quantidade } = useSacola()
+  const { itens, remover, alterarQuantidade, quantidade, cep, frete, escolherFrete } = useSacola()
 
   if (!itens.length)
     return (
@@ -48,16 +49,27 @@ export default function Sacola() {
           ))}
         </ul>
         {falta > 0 && <p className="mt-4 text-cacau">Faltam {reais(falta)} para o frete grátis.</p>}
+        <section className="mt-8" aria-labelledby="titulo-entrega">
+          <h2 id="titulo-entrega" className="rotulo mb-3">Entrega</h2>
+          <CalculoFrete quantidade={quantidade} cepInicial={cep} selecionado={frete} onEscolher={escolherFrete} />
+        </section>
       </section>
 
       <aside className="bg-linho p-6 h-fit" aria-label="Resumo do pedido">
         <h2 className="rotulo">Resumo</h2>
         <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-2">
           <dt>Subtotal</dt><dd>{reais(subtotal)}</dd>
-          <dt>Frete</dt><dd className="text-cacau">{falta <= 0 ? 'Grátis' : 'Calculado pelo CEP'}</dd>
-          <dt>Desconto no Pix (10% na bolsa)</dt><dd>−{reais(desconto)}</dd>
+          <dt>Frete{frete ? ` (${frete.nome})` : ''}</dt>
+          <dd className={frete ? '' : 'text-cacau'}>{frete ? (frete.gratis ? 'Grátis' : reais(frete.preco)) : 'Calcule pelo CEP'}</dd>
+          <dt>Desconto no Pix</dt><dd>−{reais(desconto)}</dd>
+          <dt className="font-medium pt-2 border-t border-fio">Total no Pix</dt><dd className="font-medium pt-2 border-t border-fio">{reais(subtotal - desconto + (frete?.preco ?? 0))}</dd>
+          <dt className="text-cacau">ou no cartão</dt><dd className="text-cacau">{reais(subtotal + (frete?.preco ?? 0))}</dd>
         </dl>
-        <Link to="/checkout/entrega" className="btn btn-principal w-full mt-6">Ir para o pagamento</Link>
+        <p className="text-xs text-cacau mt-2">Desconto de 10% no Pix vale sobre o valor da bolsa. Cartão em até 3x sem juros.</p>
+        {frete
+          ? <Link to="/checkout/entrega" className="btn btn-principal w-full mt-6">Ir para o pagamento</Link>
+          : <button disabled className="btn btn-principal w-full mt-6" aria-describedby="aviso-frete">Ir para o pagamento</button>}
+        {!frete && <p id="aviso-frete" className="text-xs text-cacau mt-2 text-center">Calcule o frete para continuar.</p>}
         <Link to="/bolsa/azul" className="link block text-center mt-4">Continuar vendo as bolsas</Link>
       </aside>
     </div>

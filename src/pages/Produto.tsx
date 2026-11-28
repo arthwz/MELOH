@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { CATALOGO } from '../data/catalogo'
 import { CORES, FERRAGENS, MEDIDAS, PARCELAS_SEM_JUROS, PRECO_BOLSA, DESCONTO_PIX, DIAS_PRODUCAO, corDoSlug, reais, slugCor, type Ferragem } from '../../shared/loja'
 import Foto from '../components/Foto'
+import CalculoFrete from '../components/CalculoFrete'
 import { useSacola } from '../state/sacola'
 import NaoEncontrada from './NaoEncontrada'
 
@@ -10,7 +11,7 @@ export default function Produto() {
   const { cor: slug } = useParams()
   const cor = corDoSlug(slug)
   const nav = useNavigate()
-  const { adicionar } = useSacola()
+  const { adicionar, cep } = useSacola()
   const info = cor ? CATALOGO[cor] : null
   const [ferragem, setFerragem] = useState<Ferragem>(info?.ferragemPadrao ?? 'Ônix')
   const [foto, setFoto] = useState(0)
@@ -65,7 +66,9 @@ export default function Produto() {
 
         <div className="bg-linho p-5 mt-8">
           <p className="rotulo">Feita para você</p>
-          <p className="mt-2">Prazo total: {DIAS_PRODUCAO} dias úteis de produção mais o prazo do frete para o seu CEP. O frete é calculado na sacola.</p>
+          <p className="mt-2 mb-4">Prazo total: {DIAS_PRODUCAO} dias úteis de produção mais o prazo do frete para o seu CEP.</p>
+          <CalculoFrete quantidade={1} cepInicial={cep} />
+          <p className="text-cacau text-xs mt-3">Frete grátis em compras acima de R$ 700.</p>
         </div>
 
         <button className="btn btn-principal w-full mt-6" onClick={() => { adicionar(cor, ferragem); nav('/sacola') }}>Adicionar à sacola</button>

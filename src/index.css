@@ -1,0 +1,39 @@
+@import "@fontsource/montserrat/200.css";
+@import "@fontsource/montserrat/300.css";
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/500.css";
+@import "tailwindcss";
+
+/* Tokens da identidade MELÔH (Figma › Identidade — fonte e paleta) */
+@theme {
+  --font-sans: "Montserrat", system-ui, sans-serif;
+  --color-cru: #FBF8F3;      /* fundo das telas */
+  --color-linho: #F7F3EE;    /* fundo de cartões e seções */
+  --color-argila: #EDE3D6;   /* faixas e espaços de foto */
+  --color-areia: #D9C7B0;    /* bordas suaves */
+  --color-fio: #E6DCCF;      /* divisórias */
+  --color-taupe: #77604A;    /* acento acessível (5,57:1) */
+  --color-cacau: #6E655B;    /* texto secundário */
+  --color-grafite: #1A1A1A;  /* texto e botão principal */
+  --color-erro: #A33A2B;
+}
+
+@layer base {
+  html { background: var(--color-cru); color: var(--color-grafite); }
+  body { font-family: var(--font-sans); font-size: 13px; line-height: 19px; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--color-grafite); outline-offset: 4px; }
+}
+
+@layer components {
+  .rotulo { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .2em; color: var(--color-taupe); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 28px; border-radius: 999px;
+         font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .14em; transition: opacity .2s; }
+  .btn-principal { background: var(--color-grafite); color: var(--color-cru); }
+  .btn-contorno { border: 1px solid var(--color-grafite); color: var(--color-grafite); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .link { text-decoration: underline; text-underline-offset: 3px; color: var(--color-taupe); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

@@ -46,6 +46,14 @@ Para aplicar: Supabase › SQL Editor › colar o arquivo › Run.
 - Medidas e peso da caixa em `shared/loja.ts` › `EMBALAGEM` — **provisórios, confirmar**.
 - Sandbox: `SUPERFRETE_API_URL=https://sandbox.superfrete.com`. Produção: `https://api.superfrete.com` com o token de produção.
 
+## Pagamento (Mercado Pago — Checkout Pro via Orders API)
+
+- `POST /api/pedidos`: valida os dados, recalcula frete e valores, salva no Supabase e cria a order no Mercado Pago. Devolve o `checkoutUrl`.
+- Pix: a order só aceita Pix (valor já com 10% na bolsa). Cartão ou boleto: Pix fica de fora; cartão em até 3x sem juros. Débito não é aceito.
+- `GET /api/pedido?id=`: resumo sem dados pessoais; ao voltar do Mercado Pago, confere o status direto na API.
+- `POST /api/webhook-mp`: aviso do evento **Order**. Confere a assinatura (`MP_WEBHOOK_SECRET`) e busca a order na API antes de mudar o status.
+- Variáveis: `MP_ACCESS_TOKEN` (teste primeiro) e `MP_WEBHOOK_SECRET`.
+
 ## Segurança
 
 - Chaves e tokens só em `.env.local` (no computador) e em Vercel › Settings › Environment Variables. Nunca no código, no GitHub ou em chat.
@@ -57,6 +65,6 @@ Para aplicar: Supabase › SQL Editor › colar o arquivo › Run.
 1. ✅ Base: tokens do Figma, rotas, cabeçalho/rodapé, Home, Produto por cor, Sacola
 2. ✅ Supabase: tabelas e RLS (`supabase/migrations`)
 3. ✅ Frete (SuperFrete) — `api/frete.ts`; testes em `tests/` (`npm test`)
-4. Pagamento (Mercado Pago) + webhook
+4. ✅ Pagamento (Mercado Pago, Checkout Pro via Orders API) + webhook
 5. E-mails, acompanhar pedido, páginas legais, quiz
 6. Publicação na Vercel (teste → produção)

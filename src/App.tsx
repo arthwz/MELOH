@@ -5,6 +5,10 @@ import Produto from './pages/Produto'
 import Sacola from './pages/Sacola'
 import EmBreve from './pages/EmBreve'
 import NaoEncontrada from './pages/NaoEncontrada'
+import CheckoutEntrega from './pages/CheckoutEntrega'
+import CheckoutRevisao from './pages/CheckoutRevisao'
+import PedidoRecebido from './pages/PedidoRecebido'
+import PagamentoNaoConcluido from './pages/PagamentoNaoConcluido'
 import { SacolaProvider } from './state/sacola'
 
 export default function App() {
@@ -17,9 +21,10 @@ export default function App() {
             <Route path="bolsa/:cor" element={<Produto />} />
             <Route path="sacola" element={<Sacola />} />
             {/* Próximas etapas */}
-            <Route path="checkout/entrega" element={<EmBreve titulo="Entrega" />} />
-            <Route path="checkout/revisao" element={<EmBreve titulo="Revisão e pagamento" />} />
-            <Route path="pedido/:id" element={<EmBreve titulo="Pedido recebido" />} />
+            <Route path="checkout/entrega" element={<CheckoutEntrega />} />
+            <Route path="checkout/revisao" element={<CheckoutRevisao />} />
+            <Route path="pedido/:id" element={<PedidoRecebido />} />
+            <Route path="pagamento-nao-concluido" element={<PagamentoNaoConcluido />} />
             <Route path="acompanhar" element={<EmBreve titulo="Acompanhar pedido" />} />
             <Route path="quiz" element={<EmBreve titulo="Descubra a sua" />} />
             <Route path="busca" element={<EmBreve titulo="Busca" />} />

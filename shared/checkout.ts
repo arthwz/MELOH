@@ -59,7 +59,7 @@ export function validarEntrega(e: Partial<DadosEntrega>): Partial<Record<keyof D
   if (!cepValido(t(e.cep))) erros.cep = 'Digite um CEP com 8 números.'
   if (t(e.rua).length < 2) erros.rua = 'Digite a rua.'
   if (!t(e.numero)) erros.numero = 'Digite o número (ou "s/n").'
-  if (t(e.bairro).length < 2) erros.bairro = 'Digite o bairro.'
+  if (!t(e.bairro)) erros.bairro = 'Digite o bairro.'
   if (t(e.cidade).length < 2) erros.cidade = 'Digite a cidade.'
   if (!UFS.includes(t(e.uf).toUpperCase())) erros.uf = 'Escolha o estado.'
   for (const k of Object.keys(e) as (keyof DadosEntrega)[]) if ((e[k] ?? '').length > 120) erros[k] = 'Texto muito longo.'

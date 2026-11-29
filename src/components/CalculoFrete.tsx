@@ -17,8 +17,9 @@ export default function CalculoFrete({ quantidade, cepInicial = '', selecionado,
   const [erro, setErro] = useState('')
   const [opcoes, setOpcoes] = useState<OpcaoFrete[]>([])
 
-  async function calcular(e?: React.FormEvent) {
-    e?.preventDefault()
+  // Sem <form>: este componente fica dentro do formulário de entrega,
+  // e formulário dentro de formulário faz o navegador recarregar a página.
+  async function calcular() {
     setErro('')
     if (!cepValido(cep)) { setErro('Digite um CEP com 8 números.'); return }
     setCarregando(true)
@@ -39,16 +40,17 @@ export default function CalculoFrete({ quantidade, cepInicial = '', selecionado,
 
   return (
     <div>
-      <form onSubmit={calcular} className="flex gap-2 items-end">
+      <div className="flex gap-2 items-end">
         <div className="flex-1">
           <label htmlFor={id} className="block text-cacau mb-1">CEP de entrega</label>
           <input id={id} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" value={cep} maxLength={9}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); calcular() } }}
             aria-invalid={!!erro} aria-describedby={erro ? `${id}-erro` : undefined}
             onChange={(e) => setCep(formatarCep(e.target.value.replace(/\D/g, '').slice(0, 8)) || e.target.value.replace(/\D/g, '').slice(0, 8))}
             className={`w-full min-h-11 px-3 bg-cru border ${erro ? 'border-erro' : 'border-areia'} placeholder:text-[#756C61]`} />
         </div>
-        <button type="submit" className="btn btn-contorno" disabled={carregando}>{carregando ? 'Calculando…' : 'Calcular'}</button>
-      </form>
+        <button type="button" onClick={calcular} className="btn btn-contorno" disabled={carregando}>{carregando ? 'Calculando…' : 'Calcular'}</button>
+      </div>
       <a href="https://buscacepinter.correios.com.br/" target="_blank" rel="noreferrer" className="link text-xs inline-block mt-2">Não sei meu CEP</a>
       {erro && <p id={`${id}-erro`} role="alert" className="text-erro mt-2">{erro}</p>}
 

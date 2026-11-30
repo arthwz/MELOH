@@ -15,7 +15,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (segredo) {
     const ok = assinaturaValida(req.headers['x-signature'] as string | undefined, req.headers['x-request-id'] as string | undefined, dataId, segredo)
     if (!ok) {
-      console.warn('Webhook MP com assinatura inválida, ignorado')
+      // diagnóstico sem expor o segredo: tamanho do segredo e de onde veio o id
+      console.warn('Webhook MP com assinatura inválida, ignorado', JSON.stringify({
+        tamanhoSegredo: segredo.length,
+        temXSignature: !!req.headers['x-signature'],
+        temRequestId: !!req.headers['x-request-id'],
+        idQuery: req.query['data.id'] ?? null,
+        idBody: body.data?.id ?? null,
+        query: Object.keys(req.query),
+      }))
       return res.status(401).json({ erro: 'assinatura inválida' })
     }
   } else {

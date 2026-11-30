@@ -5,6 +5,7 @@ import { PRECO_BOLSA, DESCONTO_PIX, FRETE_GRATIS_ACIMA, PARCELAS_SEM_JUROS, DIAS
 import Foto from '../components/Foto'
 import CalculoFrete from '../components/CalculoFrete'
 import CabecalhoPagina from '../components/CabecalhoPagina'
+import { SacolaTraco } from '../components/Ilustracoes'
 import { useSacola } from '../state/sacola'
 
 const Linha = ({ k, v, destaque }: { k: React.ReactNode; v: React.ReactNode; destaque?: string }) => (
@@ -18,13 +19,20 @@ export default function Sacola() {
   if (!itens.length)
     return (
       <>
-        <CabecalhoPagina titulo="Sacola" />
-        <div className="mx-auto max-w-md px-6 py-20 text-center">
-          <h1 className="text-[30px] leading-[38px] font-light">Sua sacola está vazia</h1>
-          <p className="text-cacau mt-3 text-[14px] leading-[22px]">Cada bolsa é feita à mão depois do pedido, em até {DIAS_PRODUCAO} dias úteis.</p>
-          <div className="flex flex-col gap-3 mt-8">
-            <Link to="/bolsa/azul" className="btn btn-principal">Ver as bolsas</Link>
-            <Link to="/quiz" className="btn btn-contorno">Descubra a sua</Link>
+        <CabecalhoPagina titulo="Sacola (0)" />
+        <div className="px-6 pt-16 pb-14 md:py-28 flex justify-center">
+          <div className="w-full max-w-[520px] flex flex-col gap-[18px] md:items-center md:text-center">
+            <SacolaTraco />
+            <h1 className="text-[28px] leading-[36px] md:text-[40px] md:leading-[48px] font-extralight">Sua sacola está vazia</h1>
+            <p className="text-[15px] leading-[24px] text-cacau">Cada MELÔH é feita à mão, sob encomenda. Escolha a sua cor e a ferragem.</p>
+            <div className="pt-2 w-full md:w-[320px] flex flex-col gap-3">
+              <Link to="/#cores" className="btn btn-principal">Ver as bolsas</Link>
+              <Link to="/quiz" className="btn btn-contorno">Descubra a sua</Link>
+            </div>
+            <div className="pt-4 flex flex-col gap-1.5 text-[13px]">
+              <p className="text-cacau">Frete grátis em compras acima de {reais(FRETE_GRATIS_ACIMA).replace(',00', '')}.</p>
+              <p className="font-medium text-taupe">Já fez um pedido? <Link to="/acompanhar" className="underline underline-offset-4">Acompanhar pedido</Link></p>
+            </div>
           </div>
         </div>
       </>

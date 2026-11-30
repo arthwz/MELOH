@@ -4,6 +4,7 @@ import { CATALOGO } from '../data/catalogo'
 import { CORES, DIAS_PRODUCAO, PRECO_BOLSA, DESCONTO_PIX, PARCELAS_SEM_JUROS, reais, slugCor, type Cor } from '../../shared/loja'
 import Foto from '../components/Foto'
 import Fios from '../components/Fios'
+import { FAQ } from '../data/faq'
 
 const DEPOIMENTOS = [
   { nome: 'Sara Fernandes', texto: 'Estou apaixonada pela minha bolsa da MELÔH! A qualidade é impecável, o acabamento é perfeito e o design é sofisticado. Dá pra sentir o cuidado em cada detalhe, desde a embalagem até o cheirinho. É aquele tipo de peça que muda qualquer look.' },
@@ -11,11 +12,6 @@ const DEPOIMENTOS = [
   { nome: 'Emily Vasconcelos', texto: 'Comprei minha bolsa da MELÔH e me surpreendi! Chegou rápido, super bem embalada e exatamente como nas fotos. O material é ótimo, o design é moderno e combina com tudo. Dá pra ver que é um produto de qualidade premium. Já quero outra!' },
 ]
 
-const FAQ = [
-  { p: 'Quanto tempo leva para ficar pronta?', r: `A bolsa é feita sob encomenda e fica pronta em ${DIAS_PRODUCAO} dias úteis. A entrega soma o prazo do frete, calculado pelo seu CEP.` },
-  { p: 'Como cuidar da bolsa?', r: 'Não molhar os metais nem usar produtos abrasivos. Limpar com pano macio, levemente umedecido com água e sabão neutro. Secar à sombra.' },
-  { p: 'Como funciona a troca?', r: 'Troca em até 30 dias corridos do recebimento, por outra cor. O frete da primeira troca é por nossa conta. Devolução em até 7 dias corridos, com frete por conta da MELÔH e estorno pelo mesmo meio de pagamento. A peça deve estar sem sinais de uso, com a TAG e o saquinho de veludo.' },
-]
 
 const OCASIOES = [
   { nome: 'Dia a dia', foto: '/fotos/ocasiao-dia-a-dia.jpg', alt: 'Mulher usando a bolsa MELÔH no dia a dia' },

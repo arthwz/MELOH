@@ -87,7 +87,7 @@ export default function CheckoutRevisao() {
             </label>
           </Secao>
 
-          <Secao titulo="Forma de pagamento" className="md:border-b-0">
+          <Secao id="pagamento" titulo="Forma de pagamento" className="md:border-b-0">
             <fieldset className="flex flex-col gap-3">
               <legend className="sr-only">Forma de pagamento</legend>
               {opcao('pix', 'Pix', '10% de desconto na bolsa. Aprovado na hora.', pix.total)}

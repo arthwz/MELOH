@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { CATALOGO } from '../data/catalogo'
 import { CORES, FERRAGENS, MEDIDAS, PARCELAS_SEM_JUROS, PRECO_BOLSA, DESCONTO_PIX, DIAS_PRODUCAO, corDoSlug, reais, slugCor, type Ferragem } from '../../shared/loja'
 import Foto from '../components/Foto'
@@ -43,11 +43,12 @@ export default function Produto() {
   const nav = useNavigate()
   const { adicionar, cep } = useSacola()
   const info = cor ? CATALOGO[cor] : null
+  const [params] = useSearchParams()
   const [ferragem, setFerragem] = useState<Ferragem>(info?.ferragemPadrao ?? 'Ônix')
   const [foto, setFoto] = useState(0)
   const trilho = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { if (info) { setFerragem(info.ferragemPadrao); setFoto(0); trilho.current?.scrollTo({ left: 0 }); document.title = `MELÔH ${info.cor} — bolsa de crochê` } }, [info])
+  useEffect(() => { if (info) { const f = params.get('ferragem'); setFerragem(FERRAGENS.includes(f as Ferragem) ? (f as Ferragem) : info.ferragemPadrao); setFoto(0); trilho.current?.scrollTo({ left: 0 }); document.title = `MELÔH ${info.cor} — bolsa de crochê` } }, [info])
   if (!cor || !info) return <NaoEncontrada />
 
   const pix = PRECO_BOLSA - Math.round(PRECO_BOLSA * DESCONTO_PIX)

@@ -3,7 +3,12 @@ import Layout from './components/Layout'
 import Home from './pages/Home'
 import Produto from './pages/Produto'
 import Sacola from './pages/Sacola'
-import EmBreve from './pages/EmBreve'
+import Sobre from './pages/Sobre'
+import Trocas from './pages/Trocas'
+import Privacidade from './pages/Privacidade'
+import Termos from './pages/Termos'
+import Busca from './pages/Busca'
+import Quiz from './pages/Quiz'
 import NaoEncontrada from './pages/NaoEncontrada'
 import CheckoutEntrega from './pages/CheckoutEntrega'
 import CheckoutRevisao from './pages/CheckoutRevisao'
@@ -21,18 +26,17 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="bolsa/:cor" element={<Produto />} />
             <Route path="sacola" element={<Sacola />} />
-            {/* Próximas etapas */}
             <Route path="checkout/entrega" element={<CheckoutEntrega />} />
             <Route path="checkout/revisao" element={<CheckoutRevisao />} />
             <Route path="pedido/:id" element={<PedidoRecebido />} />
             <Route path="pagamento-nao-concluido" element={<PagamentoNaoConcluido />} />
             <Route path="acompanhar" element={<Acompanhar />} />
-            <Route path="quiz" element={<EmBreve titulo="Descubra a sua" />} />
-            <Route path="busca" element={<EmBreve titulo="Busca" />} />
-            <Route path="sobre" element={<EmBreve titulo="Sobre a MELÔH" />} />
-            <Route path="trocas" element={<EmBreve titulo="Trocas e devoluções" />} />
-            <Route path="termos" element={<EmBreve titulo="Termos de compra" />} />
-            <Route path="privacidade" element={<EmBreve titulo="Privacidade" />} />
+            <Route path="quiz" element={<Quiz />} />
+            <Route path="busca" element={<Busca />} />
+            <Route path="sobre" element={<Sobre />} />
+            <Route path="trocas" element={<Trocas />} />
+            <Route path="termos" element={<Termos />} />
+            <Route path="privacidade" element={<Privacidade />} />
             <Route path="*" element={<NaoEncontrada />} />
           </Route>
         </Routes>

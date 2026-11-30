@@ -48,15 +48,17 @@ export default function Layout() {
   const [menu, setMenu] = useState(false)
   const { pathname, hash } = useLocation()
   // No celular, a página do produto é imersiva (galeria no topo), como no Figma
-  const imersiva = pathname.startsWith('/bolsa/') || pathname === '/sacola' || pathname.startsWith('/checkout') || pathname.startsWith('/pedido/')
+  const imersiva = pathname.startsWith('/bolsa/') || pathname === '/sacola' || pathname.startsWith('/checkout') || pathname.startsWith('/pedido/') || pathname === '/pagamento-nao-concluido' || pathname === '/busca'
+  // O quiz ocupa a tela toda, sem faixa, cabeçalho e rodapé (Figma › Experiência)
+  const telaCheia = pathname === '/quiz'
   useEffect(() => { setMenu(false); if (!hash) window.scrollTo(0, 0); else document.getElementById(hash.slice(1))?.scrollIntoView() }, [pathname, hash])
 
   return (
     <div className="min-h-dvh flex flex-col">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 bg-cru px-3 py-2 z-50">Pular para o conteúdo</a>
-      <p className={`${imersiva ? 'hidden md:block ' : ''}bg-[#1A1A1A] text-areia md:text-[#FBF8F3] text-center text-[12px] leading-[15px] tracking-[.04em] py-[9px] px-4`}>Frete grátis em compras acima de R$ 700</p>
+      <p className={`${telaCheia ? 'hidden ' : imersiva ? 'hidden md:block ' : ''}bg-[#1A1A1A] text-areia md:text-[#FBF8F3] text-center text-[12px] leading-[15px] tracking-[.04em] py-[9px] px-4`}>Frete grátis em compras acima de R$ 700</p>
 
-      <header className={`${imersiva ? 'hidden md:block ' : ''}md:border-b md:border-fio`}>
+      <header className={`${telaCheia ? 'hidden ' : imersiva ? 'hidden md:block ' : ''}md:border-b md:border-fio`}>
         <div className="mx-auto max-w-[1440px] h-[60px] md:h-[78px] px-2.5 md:px-16 grid grid-cols-[1fr_auto_1fr] items-center">
           <nav aria-label="Principal" className="hidden md:flex gap-8">
             {NAV.map((n) => <NavLink key={n.label} to={n.to} className="text-[13px] font-medium tracking-[.02em] hover:text-taupe">{n.label}</NavLink>)}
@@ -81,7 +83,7 @@ export default function Layout() {
 
       <main id="conteudo" className="flex-1"><Outlet /></main>
 
-      <footer className={`${imersiva ? 'hidden md:block ' : ''}bg-rodape text-rodape-texto`}>
+      <footer className={`${telaCheia ? 'hidden ' : imersiva ? 'hidden md:block ' : ''}bg-rodape text-rodape-texto`}>
         <div className="mx-auto max-w-[1440px] px-6 md:px-16 pt-12 md:pt-16 pb-0 md:pb-12 flex flex-col gap-7 md:gap-10">
           <p className="text-[15px] md:text-[22px] leading-[22px] md:leading-[28px] font-light">Uma bolsa de cada vez.</p>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6 md:gap-0">

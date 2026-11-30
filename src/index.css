@@ -20,6 +20,7 @@
 }
 
 @theme {
+  --animate-aparecer: aparecer .4s ease both;
   --font-sans: "Montserrat", system-ui, sans-serif;
   --color-cru: var(--c-cru);
   --color-linho: var(--c-linho);
@@ -67,3 +68,5 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+@keyframes aparecer { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }

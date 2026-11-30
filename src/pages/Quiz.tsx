@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { CATALOGO } from '../data/catalogo'
 import { DESCONTO_PIX, DIAS_PRODUCAO, PRECO_BOLSA, reais, slugCor, type Cor, type Ferragem } from '../../shared/loja'
 import Foto from '../components/Foto'
-import FiosInterativos from '../components/FiosInterativos'
+import FiosInterativos, { type Curva, type FiosHandle } from '../components/FiosInterativos'
 
 /* Regras do quiz (Figma › Experiência — perguntas, regras e pontos em aberto):
    - pergunta 2 (look) define a cor; "Quero que notem" na pergunta 4 leva à Verde;
@@ -42,6 +42,31 @@ const Fechar = ({ onClick }: { onClick: () => void }) => (
   </button>
 )
 
+/** "Sua trajetória": as curvas deixadas pelas respostas, ou uma curva padrão sem animação. */
+function Trajetoria({ curvas }: { curvas: Curva[] }) {
+  const pts = curvas.flat()
+  if (pts.length < 2) {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 350 70" className="w-full h-[70px] text-taupe" fill="none">
+        <path d="M10 55 C 80 5, 120 65, 175 35 S 280 10, 340 25" stroke="currentColor" strokeWidth="1.2" />
+      </svg>
+    )
+  }
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1])
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const sx = (x: number) => 8 + ((x - x0) / (x1 - x0 || 1)) * 334, sy = (y: number) => 8 + ((y - y0) / (y1 - y0 || 1)) * 80
+  return (
+    <svg aria-hidden="true" viewBox="0 0 350 96" className="w-full h-[96px] text-taupe" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {curvas.map((c, i) => (
+        <g key={i}>
+          <polyline points={c.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ')} stroke="currentColor" strokeWidth="1.2" opacity={0.5 + i * 0.15} />
+          <circle cx={sx(c[c.length - 1][0])} cy={sy(c[c.length - 1][1])} r="3" fill="currentColor" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 export default function Quiz() {
   const nav = useNavigate()
   const [respostas, setRespostas] = useState<number[]>([])
@@ -50,17 +75,35 @@ export default function Quiz() {
   const etapa = respostas.length
   const presente = respostas[0] === 3
   const fim = etapa === PERGUNTAS.length
-  const parado = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Animação: começa ligada, a não ser que o sistema peça "reduzir movimento"; a escolha fica salva
+  const [animacao, setAnimacao] = useState(() => {
+    try { const s = localStorage.getItem('meloh-animacao'); if (s) return s === 'ligada' } catch { /* sem armazenamento */ }
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  })
+  const alternarAnimacao = () => setAnimacao((a) => {
+    try { localStorage.setItem('meloh-animacao', a ? 'desligada' : 'ligada') } catch { /* sem armazenamento */ }
+    return !a
+  })
+  const fios = useRef<FiosHandle>(null)
+  const [curvas, setCurvas] = useState<Curva[]>([])
 
   useEffect(() => { document.title = fim ? 'Seu resultado — MELÔH' : `Descubra a sua · pergunta ${etapa + 1} de 4 — MELÔH` }, [etapa, fim])
   useEffect(() => { titulo.current?.focus() }, [etapa])
 
   const fechar = () => (window.history.length > 1 ? nav(-1) : nav('/'))
-  const escolher = (i: number) => {
+  const escolher = (i: number, e: React.MouseEvent<HTMLButtonElement>) => {
     setMarcada(i)
-    window.setTimeout(() => { setRespostas((r) => [...r, i]); setMarcada(null) }, parado ? 0 : 260)
+    if (animacao && fios.current) {
+      // O rastro do gesto vira a curva desta resposta
+      const b = e.currentTarget.getBoundingClientRect()
+      const x = e.clientX || b.left + b.width * 0.85, y = e.clientY || b.top + b.height / 2
+      const c = fios.current.capturar(x, y)
+      setCurvas((cs) => [...cs.slice(0, etapa), c])
+    }
+    window.setTimeout(() => { setRespostas((r) => [...r, i]); setMarcada(null) }, animacao ? 260 : 0)
   }
-  const voltar = () => setRespostas((r) => r.slice(0, -1))
+  const voltar = () => { setRespostas((r) => r.slice(0, -1)); setCurvas((cs) => cs.slice(0, etapa - 1)) }
+  const refazer = () => { setRespostas([]); setCurvas([]) }
 
   if (fim) {
     const escolhidas = respostas.map((r, i) => PERGUNTAS[i].opcoes[r])
@@ -95,10 +138,7 @@ export default function Quiz() {
             </div>
             <div className="px-5 pt-4 pb-2 md:px-0 flex flex-col gap-2.5">
               <h2 className="rotulo !text-taupe">Sua trajetória</h2>
-              <svg aria-hidden="true" viewBox="0 0 350 70" className="w-full h-[70px] md:hidden text-taupe" fill="none">
-                <path d="M10 55 C 80 5, 120 65, 175 35 S 280 10, 340 25" stroke="currentColor" strokeWidth="1.2" />
-                {[[10, 55], [120, 42], [230, 22], [340, 25]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3.5" fill="currentColor" />)}
-              </svg>
+              <Trajetoria curvas={curvas} />
               <ul className="flex flex-wrap gap-2">
                 {escolhidas.map((o) => <li key={o.t} className="px-3 py-1.5 rounded-xl border border-areia text-[12px] text-cacau">{o.t}</li>)}
               </ul>
@@ -115,7 +155,7 @@ export default function Quiz() {
             </div>
             <div className="px-5 pt-4 pb-8 md:px-0 md:pt-6 grid md:flex gap-3">
               <Link to={linkCor(cor, ferragem)} className="btn btn-principal md:px-10 whitespace-nowrap">Ver a bolsa {cor.toLowerCase()}</Link>
-              <button onClick={() => setRespostas([])} className="btn btn-contorno md:px-10 whitespace-nowrap">Refazer as perguntas</button>
+              <button onClick={refazer} className="btn btn-contorno md:px-10 whitespace-nowrap">Refazer as perguntas</button>
             </div>
           </div>
         </div>
@@ -126,7 +166,7 @@ export default function Quiz() {
   const p = PERGUNTAS[etapa]
   return (
     <div className="relative min-h-dvh bg-cru flex flex-col overflow-hidden">
-      <FiosInterativos />
+      <FiosInterativos ref={fios} ligado={animacao} curvas={curvas} />
       <div className="relative mx-auto w-full max-w-[1440px] px-5 pt-5 md:px-16 md:pt-0 md:h-[88px] md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
         <Link to="/" className="hidden md:block text-[28px] font-extralight tracking-[.08em] w-fit" aria-label="MELÔH, página inicial">MELÔH</Link>
         <div className="md:flex md:items-center md:gap-4">
@@ -142,7 +182,7 @@ export default function Quiz() {
         <div className="hidden md:flex justify-end"><Fechar onClick={fechar} /></div>
       </div>
 
-      <div className="relative flex-1 mx-auto w-full max-w-[860px] px-5 pt-10 md:pt-[110px] flex flex-col gap-3 md:items-center md:text-center">
+      <div key={etapa} className={`${animacao ? 'animate-aparecer ' : ''}relative flex-1 mx-auto w-full max-w-[860px] px-5 pt-10 md:pt-[110px] flex flex-col gap-3 md:items-center md:text-center`}>
         <h1 ref={titulo} tabIndex={-1} className="text-[26px] leading-[32px] md:text-[44px] md:leading-[52px] font-extralight outline-none">{presente && p.tituloPresente ? p.tituloPresente : p.titulo}</h1>
         <p className="text-[13px] text-cacau">{presente && p.dicaPresente ? p.dicaPresente : p.dica}</p>
         <ul className={`mt-3.5 md:mt-8 w-full grid gap-3 ${p.opcoes.length > 3 ? 'md:grid-cols-2' : p.opcoes.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
@@ -150,7 +190,7 @@ export default function Quiz() {
             const sel = marcada === i
             return (
               <li key={o.t}>
-                <button onClick={() => marcada === null && escolher(i)} aria-pressed={sel}
+                <button onClick={(e) => marcada === null && escolher(i, e)} aria-pressed={sel}
                   className={`w-full min-h-[58px] md:min-h-[78px] px-[18px] md:px-6 rounded-[2px] border text-left text-[15px] font-medium flex items-center justify-between gap-3 ${sel ? 'border-grafite bg-linho' : 'border-areia bg-cru/90 hover:border-grafite'}`}>
                   {o.t}{sel && <Check />}
                 </button>
@@ -160,9 +200,16 @@ export default function Quiz() {
         </ul>
       </div>
 
-      <div className="relative px-5 pb-8 pt-10 flex md:justify-center flex-col md:flex-row items-center gap-2 md:gap-3 text-[12px] text-cacau">
-        <p aria-hidden="true">{parado ? 'Os fios ficam parados com “reduzir movimento” ativado.' : <><span className="md:hidden">Os fios acompanham o seu dedo.</span><span className="hidden md:inline">Os fios acompanham o seu cursor.</span></>}</p>
-        {etapa > 0 && <><span aria-hidden="true" className="hidden md:inline">·</span><button onClick={voltar} className="font-medium text-taupe underline underline-offset-4 min-h-11 md:min-h-0">Voltar</button></>}
+      <div className="relative px-5 pb-8 pt-10 flex flex-col md:flex-row md:justify-center items-center gap-x-3 gap-y-1 text-[12px] text-cacau">
+        {animacao
+          ? <p aria-hidden="true"><span className="md:hidden">Os fios acompanham o seu dedo.</span><span className="hidden md:inline">Os fios acompanham o seu cursor.</span></p>
+          : <p>Animação desligada.</p>}
+        <button onClick={alternarAnimacao} aria-pressed={!animacao} className="font-medium text-taupe underline underline-offset-4 min-h-11 md:min-h-0">
+          {animacao ? 'Desligar animação' : 'Ligar animação'}
+        </button>
+        {etapa === 0
+          ? <><span aria-hidden="true" className="hidden md:inline">·</span><Link to="/#cores" className="font-medium text-taupe underline underline-offset-4 min-h-11 md:min-h-0 grid place-items-center">Prefiro ver todas as cores</Link></>
+          : <><span aria-hidden="true" className="hidden md:inline">·</span><button onClick={voltar} className="font-medium text-taupe underline underline-offset-4 min-h-11 md:min-h-0">Voltar</button></>}
       </div>
     </div>
   )

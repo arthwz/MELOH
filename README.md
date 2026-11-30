@@ -54,6 +54,14 @@ Para aplicar: Supabase › SQL Editor › colar o arquivo › Run.
 - `POST /api/webhook-mp`: aviso do evento **Order**. Confere a assinatura (`MP_WEBHOOK_SECRET`) e busca a order na API antes de mudar o status.
 - Variáveis: `MP_ACCESS_TOKEN` (teste primeiro) e `MP_WEBHOOK_SECRET`.
 
+## E-mails (Resend)
+
+- "Bolsa em produção" quando o pagamento é confirmado; "Aguardando pagamento" quando o boleto é gerado.
+- Cada e-mail sai no máximo uma vez por pedido (colunas `email_*_em`).
+- Sem `RESEND_API_KEY`, nada é enviado (só log). Com o remetente de teste `onboarding@resend.dev`, o Resend só entrega para o e-mail da própria conta.
+- Para enviar às clientes: verificar o domínio `usemeloh.com.br` no Resend e trocar `EMAIL_REMETENTE`.
+- "Bolsa enviada" (com rastreio) entra junto com o painel de pedidos.
+
 ## Segurança
 
 - Chaves e tokens só em `.env.local` (no computador) e em Vercel › Settings › Environment Variables. Nunca no código, no GitHub ou em chat.

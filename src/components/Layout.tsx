@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useSacola } from '../state/sacola'
-import { FRETE_GRATIS_ACIMA, reais } from '../../shared/loja'
+import { useTema, type Tema } from '../state/tema'
 
 const NAV = [
   { to: '/bolsa/azul', label: 'Bolsas' },
@@ -9,51 +9,69 @@ const NAV = [
   { to: '/#perguntas', label: 'Perguntas frequentes' },
 ]
 
-function IconeSacola() {
+const Icone = ({ d, tamanho = 22 }: { d: React.ReactNode; tamanho?: number }) => (
+  <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">{d}</svg>
+)
+const IcMenu = <><path d="M4 7h16M4 12h16M4 17h16" /></>
+const IcBusca = <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>
+const IcSacola = <><path d="M5.5 8h13l-1 12.5h-11L5.5 8Z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /></>
+const IcFechar = <><path d="M6 6l12 12M18 6 6 18" /></>
+
+function BotaoSacola() {
+  const { quantidade } = useSacola()
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" />
-    </svg>
+    <Link to="/sacola" className="size-11 grid place-items-center relative" aria-label={`Sacola, ${quantidade} ${quantidade === 1 ? 'item' : 'itens'}`}>
+      <Icone d={IcSacola} />
+      {quantidade > 0 && <span className="absolute top-1.5 right-1 bg-grafite text-cru text-[11px] leading-none rounded-full min-w-4 h-4 grid place-items-center px-1">{quantidade}</span>}
+    </Link>
   )
 }
-function IconeBusca() {
+
+function SeletorTema() {
+  const [tema, setTema] = useTema()
+  const opcoes: [Tema, string][] = [['claro', 'Claro'], ['escuro', 'Escuro'], ['automatico', 'Automático']]
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" />
-    </svg>
+    <fieldset className="flex flex-col gap-2.5">
+      <legend className="text-[12px] font-medium uppercase tracking-[.14em] text-rodape-rotulo mb-2.5">Tema</legend>
+      <div className="inline-flex w-fit p-1 rounded-[26px] border border-[#5A4E44]" role="radiogroup" aria-label="Tema do site">
+        {opcoes.map(([v, r]) => (
+          <button key={v} role="radio" aria-checked={tema === v} onClick={() => setTema(v)}
+            className={`min-h-10 px-[18px] rounded-[22px] text-[13px] ${tema === v ? 'bg-[#F2ECE4] text-[#161412] font-medium' : 'text-[#F2ECE4]'}`}>{r}</button>
+        ))}
+      </div>
+      <p className="text-[12px] text-[#B8AEA2]">Automático segue a configuração do seu celular ou computador.</p>
+    </fieldset>
   )
 }
 
 export default function Layout() {
-  const { quantidade } = useSacola()
   const [menu, setMenu] = useState(false)
+  const { pathname, hash } = useLocation()
+  useEffect(() => { setMenu(false); if (!hash) window.scrollTo(0, 0); else document.getElementById(hash.slice(1))?.scrollIntoView() }, [pathname, hash])
 
   return (
     <div className="min-h-dvh flex flex-col">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 bg-cru px-3 py-2 z-50">Pular para o conteúdo</a>
-      <p className="bg-grafite text-cru text-center text-xs py-2">Frete grátis em compras acima de {reais(FRETE_GRATIS_ACIMA).replace(',00', '')}</p>
+      <p className="bg-[#1A1A1A] text-areia md:text-[#FBF8F3] text-center text-[12px] leading-[15px] tracking-[.04em] py-[9px] px-4">Frete grátis em compras acima de R$ 700</p>
 
-      <header className="border-b border-fio">
-        <div className="mx-auto max-w-6xl px-5 h-16 grid grid-cols-[1fr_auto_1fr] items-center">
-          <nav aria-label="Principal" className="hidden md:flex gap-6">
-            {NAV.map((n) => <NavLink key={n.label} to={n.to} className="hover:text-taupe">{n.label}</NavLink>)}
+      <header className="md:border-b md:border-fio">
+        <div className="mx-auto max-w-[1440px] h-[60px] md:h-[78px] px-2.5 md:px-16 grid grid-cols-[1fr_auto_1fr] items-center">
+          <nav aria-label="Principal" className="hidden md:flex gap-8">
+            {NAV.map((n) => <NavLink key={n.label} to={n.to} className="text-[13px] font-medium tracking-[.02em] hover:text-taupe">{n.label}</NavLink>)}
           </nav>
-          <button className="md:hidden size-11 -ml-3 grid place-items-center" aria-label="Abrir menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <button className="md:hidden size-11 grid place-items-center" aria-label={menu ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>
+            <Icone d={menu ? IcFechar : IcMenu} />
           </button>
-          <Link to="/" className="text-2xl font-extralight tracking-[0.1em]" aria-label="MELÔH, página inicial">MELÔH</Link>
-          <div className="flex justify-end">
-            <Link to="/busca" className="size-11 grid place-items-center" aria-label="Buscar"><IconeBusca /></Link>
-            <Link to="/sacola" className="size-11 grid place-items-center relative" aria-label={`Sacola, ${quantidade} ${quantidade === 1 ? 'item' : 'itens'}`}>
-              <IconeSacola />
-              {quantidade > 0 && <span className="absolute top-1.5 right-1 bg-grafite text-cru text-[11px] leading-none rounded-full min-w-4 h-4 grid place-items-center px-1">{quantidade}</span>}
-            </Link>
+          <Link to="/" className="text-[22px] md:text-[28px] font-extralight tracking-[.28em] md:tracking-[.08em] pl-[.28em] md:pl-0" aria-label="MELÔH, página inicial">MELÔH</Link>
+          <div className="flex justify-end md:gap-2">
+            <Link to="/busca" className="size-11 grid place-items-center" aria-label="Buscar"><Icone d={IcBusca} /></Link>
+            <BotaoSacola />
           </div>
         </div>
         {menu && (
-          <nav aria-label="Menu" className="md:hidden border-t border-fio px-5 py-4 flex flex-col gap-1">
+          <nav aria-label="Menu" className="md:hidden border-t border-fio px-6 py-4 flex flex-col">
             {[...NAV, { to: '/quiz', label: 'Descubra a sua' }, { to: '/acompanhar', label: 'Acompanhar pedido' }, { to: '/trocas', label: 'Trocas e devoluções' }].map((n) => (
-              <Link key={n.label} to={n.to} onClick={() => setMenu(false)} className="py-3 text-base">{n.label}</Link>
+              <Link key={n.label} to={n.to} className="py-3.5 text-[17px] font-light border-b border-fio last:border-0">{n.label}</Link>
             ))}
           </nav>
         )}
@@ -61,25 +79,26 @@ export default function Layout() {
 
       <main id="conteudo" className="flex-1"><Outlet /></main>
 
-      <footer className="bg-grafite text-cru mt-20">
-        <div className="mx-auto max-w-6xl px-5 py-14 grid gap-10 md:grid-cols-3">
-          <div>
-            <p className="text-lg font-light">Uma bolsa de cada vez.</p>
-            <nav aria-label="Rodapé" className="mt-6 flex flex-col gap-2 text-sm">
+      <footer className="bg-rodape text-rodape-texto">
+        <div className="mx-auto max-w-[1440px] px-6 md:px-16 pt-12 md:pt-16 pb-0 md:pb-12 flex flex-col gap-7 md:gap-10">
+          <p className="text-[15px] md:text-[22px] leading-[22px] md:leading-[28px] font-light">Uma bolsa de cada vez.</p>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 md:gap-0">
+            <nav aria-label="Rodapé" className="flex flex-col gap-2.5 text-[13px] text-rodape-suave">
               <Link to="/sobre">Sobre</Link><Link to="/bolsa/azul">Bolsas</Link><Link to="/#perguntas">Perguntas frequentes</Link>
             </nav>
+            <nav aria-label="Ajuda" className="flex flex-col gap-2.5 text-[13px] text-rodape-suave">
+              <Link to="/termos">Pagamento</Link><Link to="/trocas">Trocas e devoluções</Link><Link to="/privacidade">Privacidade</Link><Link to="/acompanhar">Acompanhar pedido</Link>
+            </nav>
+            <address className="not-italic col-span-2 md:col-span-1 flex flex-col gap-1.5 text-[13px] leading-[21px]">
+              <span className="text-[12px] font-medium uppercase tracking-[.24em] md:tracking-[.14em] text-rodape-rotulo">Contato</span>
+              <span><a href="mailto:usemeloh@gmail.com" className="underline-offset-2 hover:underline">usemeloh@gmail.com</a> · <a href="https://instagram.com/usemeloh" target="_blank" rel="noreferrer" className="hover:underline">direct do Instagram @usemeloh</a></span>
+              <span>Andrea Oliveira dos Santos · CNPJ 64.985.465/0001-21</span>
+              <span>Rua Ronaldo Jesus Lentisco, 18 · Taboão da Serra, SP · CEP 06786-320</span>
+              <span className="text-[12px] text-[#B8AEA2]">Endereço administrativo e fiscal. Operação exclusivamente online, sem atendimento presencial.</span>
+            </address>
           </div>
-          <nav aria-label="Ajuda" className="flex flex-col gap-2 text-sm">
-            <Link to="/termos">Pagamento e termos</Link><Link to="/trocas">Trocas e devoluções</Link><Link to="/privacidade">Privacidade</Link><Link to="/acompanhar">Acompanhar pedido</Link>
-          </nav>
-          <address className="not-italic text-sm text-cru/80 flex flex-col gap-1">
-            <span className="rotulo !text-cru/70">Contato</span>
-            <a href="mailto:usemeloh@gmail.com">usemeloh@gmail.com</a>
-            <a href="https://instagram.com/usemeloh" target="_blank" rel="noreferrer">Direct do Instagram @usemeloh</a>
-            <span className="mt-3">Andrea Oliveira dos Santos · CNPJ 64.985.465/0001-21</span>
-            <span>Rua Ronaldo Jesus Lentisco, 18 · Taboão da Serra, SP · CEP 06786-320</span>
-            <span className="text-xs">Endereço administrativo e fiscal. Operação exclusivamente online, sem atendimento presencial.</span>
-          </address>
+          <SeletorTema />
+          <p aria-hidden="true" className="text-[84px] md:text-[150px] leading-[92px] md:leading-[160px] font-extralight tracking-[.04em] text-white/10 select-none overflow-hidden whitespace-nowrap">MELÔH</p>
         </div>
       </footer>
     </div>

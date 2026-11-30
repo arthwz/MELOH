@@ -4,36 +4,66 @@
 @import "@fontsource/montserrat/500.css";
 @import "tailwindcss";
 
-/* Tokens da identidade MELÔH (Figma › Identidade — fonte e paleta) */
+/* Tokens da identidade MELÔH (Figma › Identidade e › Acessibilidade — tema escuro).
+   Os nomes seguem a paleta; no tema escuro cada token troca de valor. */
+:root {
+  --c-cru: #FBF8F3; --c-linho: #F7F3EE; --c-argila: #EDE3D6; --c-areia: #D9C7B0; --c-fio: #E6DCCF;
+  --c-taupe: #77604A; --c-cacau: #6E655B; --c-grafite: #1A1A1A; --c-erro: #A33A2B;
+  --c-rodape: #1A1A1A; --c-rodape-texto: #FBF8F3; --c-rodape-suave: #F7F3EE; --c-rodape-rotulo: #D9C7B0;
+  color-scheme: light;
+}
+:root[data-tema="escuro"] {
+  --c-cru: #161412; --c-linho: #1F1C19; --c-argila: #2A2520; --c-areia: #5A4E44; --c-fio: #2E2924;
+  --c-taupe: #C9A887; --c-cacau: #B8AEA2; --c-grafite: #F2ECE4; --c-erro: #E08A7D;
+  --c-rodape: #0D0B0A; --c-rodape-texto: #F2ECE4; --c-rodape-suave: #B8AEA2; --c-rodape-rotulo: #C9A887;
+  color-scheme: dark;
+}
+
 @theme {
   --font-sans: "Montserrat", system-ui, sans-serif;
-  --color-cru: #FBF8F3;      /* fundo das telas */
-  --color-linho: #F7F3EE;    /* fundo de cartões e seções */
-  --color-argila: #EDE3D6;   /* faixas e espaços de foto */
-  --color-areia: #D9C7B0;    /* bordas suaves */
-  --color-fio: #E6DCCF;      /* divisórias */
-  --color-taupe: #77604A;    /* acento acessível (5,57:1) */
-  --color-cacau: #6E655B;    /* texto secundário */
-  --color-grafite: #1A1A1A;  /* texto e botão principal */
-  --color-erro: #A33A2B;
+  --color-cru: var(--c-cru);
+  --color-linho: var(--c-linho);
+  --color-argila: var(--c-argila);
+  --color-areia: var(--c-areia);
+  --color-fio: var(--c-fio);
+  --color-taupe: var(--c-taupe);
+  --color-cacau: var(--c-cacau);
+  --color-grafite: var(--c-grafite);
+  --color-erro: var(--c-erro);
+  --color-rodape: var(--c-rodape);
+  --color-rodape-texto: var(--c-rodape-texto);
+  --color-rodape-suave: var(--c-rodape-suave);
+  --color-rodape-rotulo: var(--c-rodape-rotulo);
 }
 
 @layer base {
-  html { background: var(--color-cru); color: var(--color-grafite); }
+  html { background: var(--c-cru); color: var(--c-grafite); }
   body { font-family: var(--font-sans); font-size: 13px; line-height: 19px; -webkit-font-smoothing: antialiased; }
-  :focus-visible { outline: 2px solid var(--color-grafite); outline-offset: 4px; }
+  :focus-visible { outline: 2px solid var(--c-grafite); outline-offset: 4px; }
 }
 
 @layer components {
-  .rotulo { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .2em; color: var(--color-taupe); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 28px; border-radius: 999px;
-         font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .14em; transition: opacity .2s; }
-  .btn-principal { background: var(--color-grafite); color: var(--color-cru); }
-  .btn-contorno { border: 1px solid var(--color-grafite); color: var(--color-grafite); }
+  /* Rótulo de seção: 12 Medium, caixa alta (+24% no celular, +14% no desktop) */
+  .rotulo { font-size: 12px; line-height: 15px; font-weight: 500; text-transform: uppercase; letter-spacing: .24em; color: var(--c-cacau); }
+  @media (min-width: 768px) { .rotulo { letter-spacing: .14em; color: var(--c-taupe); } }
+  /* Título de seção: 30 Light no celular, 44–48 Light no desktop */
+  .titulo { font-size: 30px; line-height: 38px; font-weight: 300; letter-spacing: -.01em; }
+  @media (min-width: 768px) { .titulo { font-size: 44px; line-height: 52px; } }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 14px 22px; border-radius: 999px;
+         font-size: 12px; line-height: 15px; font-weight: 500; text-transform: uppercase; letter-spacing: .14em; transition: opacity .2s; text-align: center; }
+  .btn-principal { background: var(--c-grafite); color: var(--c-cru); }
+  .btn-contorno { border: 1px solid var(--c-grafite); color: var(--c-grafite); }
+  .btn-inverso { background: #FBF8F3; color: #1A1A1A; padding: 15px 30px; }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
-  .link { text-decoration: underline; text-underline-offset: 3px; color: var(--color-taupe); }
+  .btn:hover:not(:disabled) { opacity: .85; }
+  .link { text-decoration: underline; text-underline-offset: 3px; color: var(--c-taupe); }
+  /* Chip de cor (seletor) */
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 11px 14px 11px 11px; border-radius: 22px;
+          border: 1px solid var(--c-areia); background: var(--c-cru); font-size: 13px; line-height: 16px; }
+  .chip[aria-pressed="true"] { border: 1.5px solid var(--c-grafite); background: var(--c-linho); font-weight: 500; }
+  .amostra { width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--c-areia); flex: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

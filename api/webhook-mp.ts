@@ -22,6 +22,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         segredoTemEspaco: /\s/.test(segredo),
         segredoTemAspas: /["']/.test(segredo),
         segredoTemIgual: segredo.includes('='),
+        pareceAccessToken: segredo.startsWith('APP_USR') || segredo.startsWith('TEST-'),
         temXSignature: !!req.headers['x-signature'],
         temRequestId: !!req.headers['x-request-id'],
         idQuery: req.query['data.id'] ?? null,

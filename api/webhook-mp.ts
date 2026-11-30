@@ -18,6 +18,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // diagnóstico sem expor o segredo: tamanho do segredo e de onde veio o id
       console.warn('Webhook MP com assinatura inválida, ignorado', JSON.stringify({
         tamanhoSegredo: segredo.length,
+        segredoSoHex: /^[0-9a-f]+$/i.test(segredo),
+        segredoTemEspaco: /\s/.test(segredo),
+        segredoTemAspas: /["']/.test(segredo),
+        segredoTemIgual: segredo.includes('='),
         temXSignature: !!req.headers['x-signature'],
         temRequestId: !!req.headers['x-request-id'],
         idQuery: req.query['data.id'] ?? null,

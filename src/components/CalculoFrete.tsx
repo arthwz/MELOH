@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { cepValido, formatarCep, limparCep, type OpcaoFrete } from '../../shared/frete'
-import { reais } from '../../shared/loja'
+import ListaFrete from './ListaFrete'
 
 interface Props {
   quantidade: number
@@ -58,32 +58,7 @@ export default function CalculoFrete({ quantidade, cepInicial = '', selecionado,
       {!compacto && <a href="https://buscacepinter.correios.com.br/" target="_blank" rel="noreferrer" className="link text-xs inline-block mt-2">Não sei meu CEP</a>}
       {erro && <p id={`${id}-erro`} role="alert" className="text-erro mt-2">{erro}</p>}
 
-      {opcoes.length > 0 && (
-        <fieldset className="mt-4" aria-live="polite">
-          <legend className="sr-only">Opções de frete</legend>
-          <ul className="flex flex-col gap-2">
-            {opcoes.map((o) => {
-              const ativo = selecionado?.id === o.id
-              const conteudo = (
-                <>
-                  <span className="flex-1"><span className="font-medium">{o.nome}</span><span className="block text-cacau text-xs">Chega em até {o.prazoTotal} dias úteis (3 de produção + {o.prazoFrete} de transporte)</span></span>
-                  <span>{o.gratis ? 'Grátis' : reais(o.preco)}</span>
-                </>
-              )
-              return (
-                <li key={o.id}>
-                  {onEscolher ? (
-                    <label className={`flex items-center gap-3 p-3 border cursor-pointer min-h-11 ${ativo ? 'border-grafite border-[1.5px]' : 'border-areia'}`}>
-                      <input type="radio" name={`${id}-frete`} checked={ativo} onChange={() => onEscolher(limparCep(cep), o)} className="accent-grafite size-4" />
-                      {conteudo}
-                    </label>
-                  ) : <div className="flex items-center gap-3 p-3 border border-areia">{conteudo}</div>}
-                </li>
-              )
-            })}
-          </ul>
-        </fieldset>
-      )}
+      {opcoes.length > 0 && <div className="mt-4"><ListaFrete opcoes={opcoes} selecionado={selecionado} onEscolher={onEscolher ? (o) => onEscolher(limparCep(cep), o) : undefined} /></div>}
     </div>
   )
 }

@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { calcularTotais, PRECO_SACOLA, PARCELAS_SEM_JUROS, reais, type FormaPagamento } from '../../shared/loja'
+import { calcularTotais, PRECO_SACOLA, PARCELAS_SEM_JUROS, DIAS_PRODUCAO, reais, type FormaPagamento } from '../../shared/loja'
 import { formatarCep } from '../../shared/frete'
 import Etapas from '../components/Etapas'
+import ResumoRecolhido from '../components/ResumoRecolhido'
+import Secao from '../components/Secao'
+import CabecalhoPagina from '../components/CabecalhoPagina'
 import { useSacola } from '../state/sacola'
 import { checkout } from '../state/checkout'
+
+const Linha = ({ k, v, forte }: { k: string; v: string; forte?: boolean }) => (
+  <div className={`flex justify-between gap-4 ${forte ? 'border-t border-fio pt-3' : ''}`}>
+    <dt className={forte ? 'text-[15px] font-medium' : 'text-[13px] text-cacau'}>{k}</dt>
+    <dd className={forte ? 'text-[16px] font-medium' : 'text-[13px]'}>{v}</dd>
+  </div>
+)
 
 export default function CheckoutRevisao() {
   const nav = useNavigate()
@@ -30,74 +40,86 @@ export default function CheckoutRevisao() {
   async function pagar() {
     setErro(''); setEnviando(true)
     try {
-      const r = await fetch('/api/pedidos', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ itens, entrega, freteId: frete!.id, sacolaPresente, pagamento }),
-      })
+      const r = await fetch('/api/pedidos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itens, entrega, freteId: frete!.id, sacolaPresente, pagamento }) })
       const d = await r.json().catch(() => ({}))
       if (!r.ok || !d.checkoutUrl) throw new Error(d.erro || 'Não foi possível iniciar o pagamento.')
       sessionStorage.setItem('meloh:ultimoPedido', d.pedidoId)
       window.location.assign(d.checkoutUrl)
-    } catch (e) {
-      setErro((e as Error).message); setEnviando(false)
-    }
+    } catch (e) { setErro((e as Error).message); setEnviando(false) }
+  }
+
+  const opcao = (v: FormaPagamento, titulo: string, texto: string, valor: number) => {
+    const ativo = pagamento === v
+    return (
+      <label className={`flex items-start gap-3 p-4 rounded-[2px] border cursor-pointer ${ativo ? 'bg-linho border-[1.5px] border-grafite' : 'bg-cru border-areia'}`}>
+        <input type="radio" name="pagamento" checked={ativo} onChange={() => setPagamento(v)} className="accent-[var(--c-grafite)] size-5 shrink-0" />
+        <span className="flex-1 flex flex-col gap-[3px]"><span className="text-[14px] font-medium">{titulo}</span><span className="text-[12px] leading-[18px] text-cacau">{texto}</span></span>
+        <span className="text-[13px] font-medium whitespace-nowrap">{reais(valor)}</span>
+      </label>
+    )
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10">
-      <Etapas atual={2} />
-      <h1 className="text-3xl font-light">Revisão e pagamento</h1>
+    <div>
+      <CabecalhoPagina titulo="Finalizar pedido" voltarPara="/checkout/entrega" />
+      <div className="mx-auto max-w-[1440px] md:px-16 md:pt-14">
+        <h1 className="sr-only md:not-sr-only md:block md:text-[40px] md:leading-[48px] font-extralight tracking-[-.01em] md:mb-6">Finalizar pedido</h1>
+        <div className="md:max-w-[808px]"><Etapas atual={2} /></div>
+      </div>
+      <div className="mx-auto max-w-[1440px] md:px-16 md:pt-8 md:pb-24 md:flex md:gap-16 md:items-start">
+        <div className="px-5 pt-4 pb-2 md:hidden"><ResumoRecolhido itens={itens} /></div>
 
-      <section className="mt-8 bg-linho p-5 flex justify-between gap-4" aria-label="Entrega">
-        <div>
-          <p className="rotulo">Entregar em</p>
-          <p className="mt-2">{entrega.rua}, {entrega.numero}{entrega.complemento ? ` · ${entrega.complemento}` : ''}</p>
-          <p className="text-cacau">{entrega.bairro} · {entrega.cidade}/{entrega.uf} · CEP {formatarCep(entrega.cep)}</p>
-          <p className="text-cacau mt-2">{frete.nome} · chega em até {frete.prazoTotal} dias úteis</p>
+        <div className="md:flex-1">
+          <section className="px-5 md:px-0 pt-4 pb-2 md:pt-0 md:pb-6 md:border-b md:border-fio flex justify-between items-start gap-4" aria-label="Entrega">
+            <div className="flex flex-col gap-0.5">
+              <p className="text-[12px] font-medium uppercase tracking-[.12em] text-taupe">Entregar em</p>
+              <p className="text-[13px] text-cacau">{entrega.rua}, {entrega.numero}{entrega.complemento ? ` · ${entrega.complemento}` : ''} · {entrega.cidade}/{entrega.uf}</p>
+              <p className="text-[12px] text-cacau">CEP {formatarCep(entrega.cep)} · {frete.nome} · até {frete.prazoTotal} dias úteis</p>
+            </div>
+            <Link to="/checkout/entrega" className="text-[12px] text-taupe underline underline-offset-2 min-h-11 md:min-h-0 flex items-start">Editar</Link>
+          </section>
+
+          <Secao titulo="Embalagem" descricao="Toda bolsa vai em saquinho de veludo e caixa, com a TAG da marca.">
+            <label className="flex items-start gap-3.5 p-4 rounded-[2px] border border-areia bg-cru cursor-pointer">
+              <input type="checkbox" checked={sacolaPresente} onChange={(e) => setSacolaPresente(e.target.checked)} className="accent-[var(--c-grafite)] size-[22px] shrink-0" />
+              <span className="flex-1 flex flex-col gap-[3px]"><span className="text-[14px] font-medium">Adicionar sacola</span><span className="text-[12px] leading-[18px] text-cacau">Para quem vai entregar a bolsa de presente.</span></span>
+              <span className="text-[13px] font-medium whitespace-nowrap">+ {reais(PRECO_SACOLA)}</span>
+            </label>
+          </Secao>
+
+          <Secao titulo="Forma de pagamento" className="md:border-b-0">
+            <fieldset className="flex flex-col gap-3">
+              <legend className="sr-only">Forma de pagamento</legend>
+              {opcao('pix', 'Pix', '10% de desconto na bolsa. Aprovado na hora.', pix.total)}
+              {opcao('cartao_ou_boleto', 'Cartão de crédito ou boleto', `Crédito em até ${PARCELAS_SEM_JUROS}x de ${reais(cartao.parcela)} sem juros, sobre o total com frete. No boleto, a produção começa quando ele é compensado, em até 3 dias úteis.`, cartao.total)}
+            </fieldset>
+            <p className="flex gap-2.5 pt-1 text-[12px] leading-[18px] text-cacau">
+              <svg className="shrink-0 mt-px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+              Você paga na página do Mercado Pago, que já abre com a forma escolhida. A MELÔH não tem acesso aos dados do pagamento.
+            </p>
+          </Secao>
         </div>
-        <Link to="/checkout/entrega" className="link min-h-11">Editar</Link>
-      </section>
 
-      <fieldset className="mt-8">
-        <legend className="rotulo mb-3">Embalagem</legend>
-        <p className="text-cacau mb-3">Toda bolsa vai em caixa com saquinho de veludo e TAG.</p>
-        <label className="flex items-center gap-3 p-4 border border-areia cursor-pointer min-h-11">
-          <input type="checkbox" checked={sacolaPresente} onChange={(e) => setSacolaPresente(e.target.checked)} className="accent-grafite size-4" />
-          <span className="flex-1">Adicionar sacola de presente</span><span>+ {reais(PRECO_SACOLA)}</span>
-        </label>
-      </fieldset>
-
-      <fieldset className="mt-8">
-        <legend className="rotulo mb-3">Forma de pagamento</legend>
-        <div className="flex flex-col gap-2">
-          <label className={`flex items-start gap-3 p-4 border cursor-pointer ${pagamento === 'pix' ? 'border-grafite border-[1.5px]' : 'border-areia'}`}>
-            <input type="radio" name="pagamento" checked={pagamento === 'pix'} onChange={() => setPagamento('pix')} className="accent-grafite size-4 mt-1" />
-            <span className="flex-1"><span className="font-medium">Pix</span><span className="block text-cacau text-xs">10% de desconto no valor da bolsa. Aprovação na hora.</span></span>
-            <span className="font-medium">{reais(pix.total)}</span>
-          </label>
-          <label className={`flex items-start gap-3 p-4 border cursor-pointer ${pagamento === 'cartao_ou_boleto' ? 'border-grafite border-[1.5px]' : 'border-areia'}`}>
-            <input type="radio" name="pagamento" checked={pagamento === 'cartao_ou_boleto'} onChange={() => setPagamento('cartao_ou_boleto')} className="accent-grafite size-4 mt-1" />
-            <span className="flex-1"><span className="font-medium">Cartão de crédito ou boleto</span><span className="block text-cacau text-xs">Cartão em até {PARCELAS_SEM_JUROS}x de {reais(cartao.parcela)} sem juros. Boleto compensa em até 3 dias úteis.</span></span>
-            <span className="font-medium">{reais(cartao.total)}</span>
-          </label>
-        </div>
-      </fieldset>
-
-      <section className="mt-8 bg-linho p-5" aria-label="Resumo do pedido">
-        <h2 className="rotulo">Resumo</h2>
-        <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-2">
-          <dt>Subtotal ({quantidade} {quantidade === 1 ? 'bolsa' : 'bolsas'})</dt><dd>{reais(t.subtotal)}</dd>
-          <dt>Frete ({frete.nome})</dt><dd>{t.frete ? reais(t.frete) : 'Grátis'}</dd>
-          {sacolaPresente && <><dt>Sacola de presente</dt><dd>{reais(t.sacola)}</dd></>}
-          {t.descontoPix > 0 && <><dt>Desconto no Pix (10% na bolsa)</dt><dd>−{reais(t.descontoPix)}</dd></>}
-          <dt className="font-medium pt-2 border-t border-fio">Total</dt><dd className="font-medium pt-2 border-t border-fio">{reais(t.total)}</dd>
-        </dl>
-      </section>
-
-      {erro && <p role="alert" className="text-erro mt-6">{erro}</p>}
-      <button className="btn btn-principal w-full mt-6" onClick={pagar} disabled={enviando}>{enviando ? 'Abrindo o Mercado Pago…' : 'Pagar no Mercado Pago'}</button>
-      <p className="text-xs text-cacau text-center mt-3">Você vai para o ambiente seguro do Mercado Pago e volta para cá ao terminar.</p>
-      <p className="text-xs text-cacau text-center mt-2">Ao pagar, você concorda com os <Link to="/termos" className="link">termos de compra</Link>.</p>
+        <aside className="md:w-[440px] md:shrink-0 md:bg-linho md:rounded-[2px] md:p-3 md:sticky md:top-6" aria-label="Resumo do pedido">
+          <div className="hidden md:block"><ResumoRecolhido itens={itens} /></div>
+          <div className="px-5 py-6 flex flex-col gap-3 border-b border-fio">
+            <h2 className="text-[12px] font-medium uppercase tracking-[.16em] text-taupe">Resumo</h2>
+            <dl className="flex flex-col gap-3">
+              <Linha k={`Subtotal (${quantidade} ${quantidade === 1 ? 'item' : 'itens'})`} v={reais(t.subtotal)} />
+              <Linha k={`Frete (${frete.nome})`} v={t.frete ? reais(t.frete) : 'Grátis'} />
+              {sacolaPresente && <Linha k="Sacola" v={reais(t.sacola)} />}
+              {t.descontoPix > 0 && <Linha k="Desconto no Pix (10% na bolsa)" v={`− ${reais(t.descontoPix)}`} />}
+              <Linha k="Total" v={reais(t.total)} forte />
+            </dl>
+            <p className="text-[12px] leading-4 text-cacau">Prazo total: {DIAS_PRODUCAO} dias úteis de produção mais o prazo do frete.</p>
+          </div>
+          <div className="px-5 pt-4 pb-7 md:pb-6 flex flex-col gap-3">
+            {erro && <p role="alert" className="text-[13px] text-erro">{erro}</p>}
+            <button className="btn btn-principal w-full" onClick={pagar} disabled={enviando}>{enviando ? 'Abrindo o Mercado Pago…' : 'Pagar no Mercado Pago'}</button>
+            <p className="text-[12px] leading-4 text-cacau text-center">Você vai para a página do Mercado Pago e volta para cá depois de pagar. Ao continuar, você aceita os <Link to="/termos" className="underline underline-offset-2">termos de compra</Link>, a <Link to="/privacidade" className="underline underline-offset-2">política de privacidade</Link> e a de <Link to="/trocas" className="underline underline-offset-2">trocas e devoluções</Link>.</p>
+          </div>
+        </aside>
+      </div>
     </div>
   )
 }

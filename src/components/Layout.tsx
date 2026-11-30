@@ -48,7 +48,7 @@ export default function Layout() {
   const [menu, setMenu] = useState(false)
   const { pathname, hash } = useLocation()
   // No celular, a página do produto é imersiva (galeria no topo), como no Figma
-  const imersiva = pathname.startsWith('/bolsa/') || pathname === '/sacola' || pathname.startsWith('/checkout')
+  const imersiva = pathname.startsWith('/bolsa/') || pathname === '/sacola' || pathname.startsWith('/checkout') || pathname.startsWith('/pedido/')
   useEffect(() => { setMenu(false); if (!hash) window.scrollTo(0, 0); else document.getElementById(hash.slice(1))?.scrollIntoView() }, [pathname, hash])
 
   return (

@@ -8,6 +8,7 @@ import { checkout } from '../state/checkout'
 interface Resumo {
   numero: number; status: string; forma_pagamento: 'pix' | 'cartao_ou_boleto'; total: number
   frete_servico: string | null; frete_prazo_dias: number | null
+  codigo_rastreio: string | null; criado_em: string; pago_em: string | null; enviado_em: string | null; entregue_em: string | null
   itens_pedido: { cor: string; ferragem: string; quantidade: number }[]
 }
 
@@ -40,18 +41,42 @@ export default function PedidoRecebido() {
   if (!p) return <p className="text-center py-20 text-cacau" role="status">Carregando seu pedido…</p>
 
   const pago = ['pago', 'em_producao', 'enviado', 'entregue'].includes(p.status)
+  const data = (s: string | null) => s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''
+  const ordem = ['aguardando_pagamento', 'pago', 'em_producao', 'enviado', 'entregue']
+  const atual = ordem.indexOf(p.status)
+  const etapas = [
+    { t: 'Pedido recebido', d: data(p.criado_em) },
+    { t: 'Pagamento aprovado', d: data(p.pago_em) },
+    { t: 'Em produção', d: `Feita à mão em até ${DIAS_PRODUCAO} dias úteis` },
+    { t: 'Enviada', d: p.codigo_rastreio ? `Rastreio: ${p.codigo_rastreio}` : data(p.enviado_em) },
+    { t: 'Entregue', d: data(p.entregue_em) },
+  ]
+  // pago = pagamento aprovado e produção começa junto
+  const feitas = atual < 0 ? 0 : p.status === 'pago' ? 3 : atual + 1
   const recusado = p.status === 'pagamento_recusado' || p.status === 'cancelado'
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
-      <Etapas atual={3} />
+      {sessionStorage.getItem('meloh:ultimoPedido') === id && <Etapas atual={3} />}
       <p className="rotulo">Pedido nº {p.numero}</p>
       <h1 className="text-3xl font-light mt-2" aria-live="polite">
-        {pago ? 'Pedido recebido' : recusado ? 'O pagamento não foi concluído' : 'Aguardando o pagamento'}
+        {p.status === 'entregue' ? 'Pedido entregue' : p.status === 'enviado' ? 'Sua bolsa está a caminho' : pago ? 'Sua bolsa está em produção' : recusado ? 'O pagamento não foi concluído' : 'Aguardando o pagamento'}
       </h1>
       {pago && <p className="text-cacau mt-3">Pagamento confirmado. Sua bolsa entra em produção e fica pronta em {DIAS_PRODUCAO} dias úteis. Avisamos você por e-mail a cada etapa.</p>}
       {!pago && !recusado && <p className="text-cacau mt-3">{p.forma_pagamento === 'pix' ? 'Assim que o Pix for confirmado, sua bolsa entra em produção. Isso costuma levar poucos segundos.' : 'Pagou com boleto? A compensação leva até 3 dias úteis. A produção começa depois da confirmação, e avisamos você por e-mail.'}</p>}
       {recusado && <Link to={`/pagamento-nao-concluido?pedido=${id}`} className="btn btn-principal mt-6">Ver o que fazer</Link>}
+
+      {!recusado && (
+        <ol className="mt-8 border-l border-areia ml-2" aria-label="Andamento do pedido">
+          {etapas.map((e, i) => (
+            <li key={e.t} className="relative pl-6 pb-5 last:pb-0" aria-current={i === feitas - 1 ? 'step' : undefined}>
+              <span className={`absolute -left-[7px] top-1 size-3 rounded-full border ${i < feitas ? 'bg-grafite border-grafite' : 'bg-cru border-areia'}`} aria-hidden="true" />
+              <p className={i < feitas ? 'font-medium' : 'text-cacau'}>{e.t}{i < feitas ? '' : <span className="sr-only"> (pendente)</span>}</p>
+              {i < feitas && e.d && <p className="text-xs text-cacau">{e.d}</p>}
+            </li>
+          ))}
+        </ol>
+      )}
 
       <section className="bg-linho p-5 mt-8" aria-label="Resumo">
         <ul className="flex flex-col gap-1">

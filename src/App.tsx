@@ -9,6 +9,7 @@ import CheckoutEntrega from './pages/CheckoutEntrega'
 import CheckoutRevisao from './pages/CheckoutRevisao'
 import PedidoRecebido from './pages/PedidoRecebido'
 import PagamentoNaoConcluido from './pages/PagamentoNaoConcluido'
+import Acompanhar from './pages/Acompanhar'
 import { SacolaProvider } from './state/sacola'
 
 export default function App() {
@@ -25,7 +26,7 @@ export default function App() {
             <Route path="checkout/revisao" element={<CheckoutRevisao />} />
             <Route path="pedido/:id" element={<PedidoRecebido />} />
             <Route path="pagamento-nao-concluido" element={<PagamentoNaoConcluido />} />
-            <Route path="acompanhar" element={<EmBreve titulo="Acompanhar pedido" />} />
+            <Route path="acompanhar" element={<Acompanhar />} />
             <Route path="quiz" element={<EmBreve titulo="Descubra a sua" />} />
             <Route path="busca" element={<EmBreve titulo="Busca" />} />
             <Route path="sobre" element={<EmBreve titulo="Sobre a MELÔH" />} />

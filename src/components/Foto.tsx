@@ -4,7 +4,7 @@ import { useState } from 'react'
 export default function Foto({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
   const [falhou, setFalhou] = useState(false)
   return (
-    <div className={`bg-argila overflow-hidden ${className}`}>
+    <div className={`relative bg-argila overflow-hidden ${className}`}>
       {!falhou && <img src={src} alt={alt} loading="lazy" onError={() => setFalhou(true)} className="size-full object-cover" />}
       {falhou && <span className="sr-only">{alt}</span>}
     </div>

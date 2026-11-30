@@ -8,9 +8,11 @@ interface Props {
   /** Se informado, as opções viram escolha (sacola). Sem ele, só mostra (página do produto). */
   selecionado?: OpcaoFrete | null
   onEscolher?: (cep: string, opcao: OpcaoFrete | null) => void
+  /** Visual do cartão "Feita para você" do produto (campo arredondado + "Calcular" em texto). */
+  compacto?: boolean
 }
 
-export default function CalculoFrete({ quantidade, cepInicial = '', selecionado, onEscolher }: Props) {
+export default function CalculoFrete({ quantidade, cepInicial = '', selecionado, onEscolher, compacto }: Props) {
   const id = useId()
   const [cep, setCep] = useState(formatarCep(cepInicial))
   const [carregando, setCarregando] = useState(false)
@@ -40,18 +42,20 @@ export default function CalculoFrete({ quantidade, cepInicial = '', selecionado,
 
   return (
     <div>
-      <div className="flex gap-2 items-end">
+      <div className={`flex items-center ${compacto ? 'gap-2.5 md:gap-4' : 'gap-2 items-end'}`}>
         <div className="flex-1">
-          <label htmlFor={id} className="block text-cacau mb-1">CEP de entrega</label>
-          <input id={id} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" value={cep} maxLength={9}
+          <label htmlFor={id} className={compacto ? 'sr-only' : 'block text-cacau mb-1'}>CEP de entrega</label>
+          <input id={id} inputMode="numeric" autoComplete="postal-code" placeholder={compacto ? 'Digite seu CEP' : '00000-000'} value={cep} maxLength={9}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); calcular() } }}
             aria-invalid={!!erro} aria-describedby={erro ? `${id}-erro` : undefined}
             onChange={(e) => setCep(formatarCep(e.target.value.replace(/\D/g, '').slice(0, 8)) || e.target.value.replace(/\D/g, '').slice(0, 8))}
-            className={`w-full min-h-11 px-3 bg-cru border ${erro ? 'border-erro' : 'border-areia'} placeholder:text-[#756C61]`} />
+            className={`w-full min-h-11 bg-cru border ${erro ? 'border-erro' : 'border-areia'} placeholder:text-[#756C61] text-[13px] ${compacto ? 'px-4 rounded-full md:rounded-[2px] md:min-h-[46px]' : 'px-3'}`} />
         </div>
-        <button type="button" onClick={calcular} className="btn btn-contorno" disabled={carregando}>{carregando ? 'Calculando…' : 'Calcular'}</button>
+        {compacto
+          ? <button type="button" onClick={calcular} disabled={carregando} className="min-h-11 px-1 text-[12px] md:text-[13px] font-medium tracking-[.06em] md:tracking-normal underline underline-offset-4 disabled:opacity-50">{carregando ? 'Calculando…' : 'Calcular'}</button>
+          : <button type="button" onClick={calcular} className="btn btn-contorno" disabled={carregando}>{carregando ? 'Calculando…' : 'Calcular'}</button>}
       </div>
-      <a href="https://buscacepinter.correios.com.br/" target="_blank" rel="noreferrer" className="link text-xs inline-block mt-2">Não sei meu CEP</a>
+      {!compacto && <a href="https://buscacepinter.correios.com.br/" target="_blank" rel="noreferrer" className="link text-xs inline-block mt-2">Não sei meu CEP</a>}
       {erro && <p id={`${id}-erro`} role="alert" className="text-erro mt-2">{erro}</p>}
 
       {opcoes.length > 0 && (

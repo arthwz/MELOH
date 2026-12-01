@@ -14,9 +14,9 @@ const DEPOIMENTOS = [
 
 
 const OCASIOES = [
-  { nome: 'Dia a dia', foto: '/fotos/ocasiao-dia-a-dia.jpg', alt: 'Mulher usando a bolsa MELÔH no dia a dia' },
-  { nome: 'Para sair', foto: '/fotos/ocasiao-sair.jpg', alt: 'Bolsa MELÔH em um look para sair à noite' },
-  { nome: 'Para presentear', foto: '/fotos/ocasiao-presente.jpg', alt: 'Bolsas MELÔH lado a lado, prontas para presente' },
+  { nome: 'Dia a dia', foto: '/fotos/ocasiao-dia-a-dia.jpg', alt: 'Mulher de jeans usando a bolsa MELÔH Off-white no dia a dia' },
+  { nome: 'Para sair', foto: '/fotos/ocasiao-sair.jpg', alt: 'Mulher usando a bolsa MELÔH Cappuccino à noite, na beira do mar' },
+  { nome: 'Para presentear', foto: '/fotos/ocasiao-presente.jpg', alt: 'Bolsas MELÔH azul, verde e cappuccino sobre pedestais' },
 ]
 
 const DIA_A_DIA = [
@@ -165,7 +165,7 @@ export default function Home() {
 
       {/* Sobre a marca */}
       <section className="mx-auto max-w-[1440px] px-6 py-11 md:px-16 md:py-24 flex flex-col md:flex-row md:items-center gap-5 md:gap-20">
-        <Foto src="/fotos/atelie.jpg" alt="Mãos fazendo crochê com fio de malha" className="h-[380px] md:h-[640px] md:w-[600px] shrink-0 md:order-2" />
+        <Foto src="/fotos/atelie.jpg" alt="Mão segurando a bolsa MELÔH Azul com ferragem ônix" className="h-[380px] md:h-[640px] md:w-[600px] shrink-0 md:order-2" />
         <div className="flex flex-col gap-5 md:max-w-[632px]">
           <p className="rotulo">Feito à mão por</p>
           <h2 className="titulo md:!text-[48px] md:!leading-[56px]">Andrea Oliveira</h2>

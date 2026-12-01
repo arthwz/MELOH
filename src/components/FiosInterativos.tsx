@@ -5,19 +5,23 @@ export type Curva = [number, number][]
 export type FiosHandle = { capturar: (x: number, y: number) => Curva }
 
 /*
- * Fundo do quiz (Figma › Experiência — interação e por quê):
- * - 36 fios taupe (18 em aparelhos mais fracos) que se afastam do dedo/cursor:
- *   raio ≈ 85 px, deslocamento máx. ≈ 48 px, voltam ao lugar em ≈ 1,2 s;
- * - rastro grafite fino que segue o dedo e some em ≈ 0,8 s;
- * - cada resposta transforma o rastro numa curva taupe que fica no fundo.
- * É só decoração (aria-hidden). Desligado, os fios ficam parados e não há rastro.
+ * Fundo do quiz (Figma › Experiência — interação e por quê), versão 2:
+ * - 36 fios (18 em aparelhos mais fracos) com um "clima" lento por pergunta:
+ *   0 onda subindo · 1 balanço lateral · 2 brilho passando · 3 fios que se juntam no centro.
+ *   Ao trocar de pergunta, um clima se transforma no outro em ≈ 1 s.
+ * - O dedo/cursor empurra os fios de forma contínua (sem salto ao cruzar o fio),
+ *   com mola macia; o rastro some em ≈ 0,8 s.
+ * - Cada resposta transforma o rastro numa curva taupe que fica no fundo.
+ * Decorativo (aria-hidden). Desligado, os fios ficam parados. Pausa com a aba escondida.
  */
-const FiosInterativos = forwardRef<FiosHandle, { ligado: boolean; curvas: Curva[] }>(function FiosInterativos({ ligado, curvas }, ref) {
+const FiosInterativos = forwardRef<FiosHandle, { ligado: boolean; curvas: Curva[]; clima: number }>(function FiosInterativos({ ligado, curvas, clima }, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const estado = useRef({ w: 0, h: 0, rastro: [] as { x: number; y: number; t: number }[], ultimo: { x: -9999, y: -9999 } })
+  const estado = useRef({ w: 0, h: 0, rastro: [] as { x: number; y: number; t: number }[] })
   const curvasRef = useRef(curvas)
+  const climaRef = useRef(clima)
   const redesenhar = useRef<() => void>(() => {})
   curvasRef.current = curvas
+  climaRef.current = clima
 
   useImperativeHandle(ref, () => ({
     capturar(x, y) {
@@ -45,104 +49,126 @@ const FiosInterativos = forwardRef<FiosHandle, { ligado: boolean; curvas: Curva[
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     const s = estado.current
-    const fraco = (navigator.hardwareConcurrency || 8) <= 4
-    const NFIOS = fraco ? 18 : 36, RAIO = 85, DESLOC = 48
+    const NFIOS = (navigator.hardwareConcurrency || 8) <= 4 ? 18 : 36
+    const PASSO_Y = 14, RAIO = 90, EMPURRAO = 34
+    let pontos: { o: number; v: number }[][] = []
+    const peso = [0, 0, 0, 0]; peso[climaRef.current] = 1
     let raf = 0, forca = 0, ativo = false
     const alvo = { x: -9999, y: -9999 }, pos = { x: -9999, y: -9999 }
     const css = (v: string, pad: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || pad
+    let cores = { areia: '', taupe: '', grafite: '' }
+    const lerCores = () => { cores = { areia: css('--c-areia', '#D9C7B0'), taupe: css('--c-taupe', '#77604A'), grafite: css('--c-grafite', '#1A1A1A') } }
 
     function tamanho() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       s.w = canvas!.clientWidth; s.h = canvas!.clientHeight
       canvas!.width = s.w * dpr; canvas!.height = s.h * dpr
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const n = Math.ceil((s.h + 2 * PASSO_Y) / PASSO_Y) + 1
+      pontos = Array.from({ length: NFIOS }, () => Array.from({ length: n }, () => ({ o: 0, v: 0 })))
     }
 
-    function desenhar(agora = performance.now()) {
+    function desenhar(agora: number, mover: boolean) {
       const { w, h } = s
+      const t = agora / 1000
       ctx!.clearRect(0, 0, w, h)
-      const areia = css('--c-areia', '#D9C7B0'), taupe = css('--c-taupe', '#77604A'), grafite = css('--c-grafite', '#1A1A1A')
-      // fios
+      ctx!.lineJoin = 'round'; ctx!.lineCap = 'round'
       const passo = w / NFIOS
-      ctx!.strokeStyle = areia; ctx!.lineWidth = 1; ctx!.globalAlpha = 0.75
+      const brilhoX = ((t / 7) % 1) * (w + 240) - 120
       for (let i = 0; i < NFIOS; i++) {
-        const x0 = passo * (i + 0.5)
+        const x0 = passo * (i + 0.5), linha = pontos[i]
+        const db = (x0 - brilhoX) / 70
+        ctx!.globalAlpha = mover ? 0.6 + peso[2] * 0.4 * Math.exp(-db * db) : 0.7
+        ctx!.strokeStyle = cores.areia; ctx!.lineWidth = 1
         ctx!.beginPath()
-        for (let y = -12; y <= h + 12; y += 12) {
-          const onda = Math.sin(y / 150 + i * 0.4) * 5
-          const dx = x0 - pos.x, dy = y - pos.y
-          const f = forca * Math.exp(-(dx * dx + dy * dy) / (2 * RAIO * RAIO))
-          const x = x0 + onda + Math.sign(dx || 1) * f * DESLOC
-          if (y === -12) ctx!.moveTo(x, y); else ctx!.lineTo(x, y)
+        let px = 0, py = 0
+        for (let k = 0; k < linha.length; k++) {
+          const y = -PASSO_Y + k * PASSO_Y
+          let x = x0 + Math.sin(y / 170 + i * 0.45) * 4
+          if (mover) {
+            // climas de cada pergunta
+            const onda = Math.sin(y / 90 + t * 0.9 + i * 0.25) * 6
+            const balanco = Math.sin(t * 0.55 + y / 400) * 10 * Math.sin(Math.PI * Math.min(1, Math.max(0, y / h)))
+            const respiro = Math.sin(y / 170 + i * 0.45 + t * 0.4) * 3
+            const nx = (x0 - w / 2) / (w / 2)
+            const junta = -nx * Math.max(0, Math.sin(t * 0.45)) * 12 * Math.exp(-(((y - h / 2) / (h * 0.45)) ** 2))
+            x = x0 + peso[0] * onda + peso[1] * balanco + peso[2] * respiro + peso[3] * junta
+            // empurrão contínuo do dedo, com mola
+            const dx = x0 - pos.x, dy = y - pos.y
+            const g = (dx / RAIO) * Math.exp(0.5 - (dx * dx + dy * dy) / (2 * RAIO * RAIO))
+            const p = linha[k]
+            p.v += (forca * g * EMPURRAO - p.o) * 0.09; p.v *= 0.8; p.o += p.v
+            x += p.o
+          }
+          if (k === 0) ctx!.moveTo(x, y); else ctx!.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2)
+          px = x; py = y
         }
-        ctx!.stroke()
+        ctx!.lineTo(px, py); ctx!.stroke()
       }
       // curvas das respostas
-      ctx!.strokeStyle = taupe; ctx!.lineWidth = 1.2; ctx!.globalAlpha = 0.55; ctx!.lineCap = 'round'; ctx!.lineJoin = 'round'
+      ctx!.strokeStyle = cores.taupe; ctx!.lineWidth = 1.2; ctx!.globalAlpha = 0.55
       for (const c of curvasRef.current) {
         ctx!.beginPath(); c.forEach(([nx, ny], k) => (k ? ctx!.lineTo(nx * w, ny * h) : ctx!.moveTo(nx * w, ny * h))); ctx!.stroke()
       }
-      // rastro e anel do toque
+      // rastro suavizado
       s.rastro = s.rastro.filter((p) => agora - p.t < 800)
-      ctx!.strokeStyle = grafite; ctx!.lineWidth = 1
-      for (let k = 1; k < s.rastro.length; k++) {
-        const a = s.rastro[k - 1], b = s.rastro[k]
-        ctx!.globalAlpha = Math.max(0, 1 - (agora - b.t) / 800) * 0.8
-        ctx!.beginPath(); ctx!.moveTo(a.x, a.y); ctx!.lineTo(b.x, b.y); ctx!.stroke()
-      }
-      if (ativo && forca > 0.05) {
-        ctx!.globalAlpha = forca
-        ctx!.beginPath(); ctx!.arc(pos.x, pos.y, 22, 0, Math.PI * 2); ctx!.stroke()
-        ctx!.fillStyle = grafite; ctx!.beginPath(); ctx!.arc(pos.x, pos.y, 3, 0, Math.PI * 2); ctx!.fill()
+      ctx!.strokeStyle = cores.grafite; ctx!.lineWidth = 1.2
+      for (let k = 2; k < s.rastro.length; k++) {
+        const a = s.rastro[k - 2], b = s.rastro[k - 1], c = s.rastro[k]
+        ctx!.globalAlpha = Math.pow(Math.max(0, 1 - (agora - c.t) / 800), 1.6) * 0.55
+        ctx!.beginPath(); ctx!.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2); ctx!.quadraticCurveTo(b.x, b.y, (b.x + c.x) / 2, (b.y + c.y) / 2); ctx!.stroke()
       }
       ctx!.globalAlpha = 1
     }
-    redesenhar.current = () => desenhar()
 
-    let antes = performance.now()
     function quadro(agora: number) {
-      const dt = Math.min(64, agora - antes); antes = agora
-      pos.x += (alvo.x - pos.x) * 0.2; pos.y += (alvo.y - pos.y) * 0.2
-      // entra rápido; sai em ≈ 1,2 s
-      forca = ativo ? Math.min(1, forca + dt / 200) : Math.max(0, forca - dt / 1200)
-      desenhar(agora)
-      raf = ativo || forca > 0 || s.rastro.length ? requestAnimationFrame(quadro) : 0
+      for (let k = 0; k < 4; k++) peso[k] += ((k === climaRef.current ? 1 : 0) - peso[k]) * 0.03
+      pos.x += (alvo.x - pos.x) * 0.12; pos.y += (alvo.y - pos.y) * 0.12
+      forca += ((ativo ? 1 : 0) - forca) * (ativo ? 0.08 : 0.035)
+      desenhar(agora, true)
+      raf = requestAnimationFrame(quadro)
     }
-    const animar = () => { if (!raf) { antes = performance.now(); raf = requestAnimationFrame(quadro) } }
+    const iniciar = () => { if (ligado && !raf && !document.hidden) raf = requestAnimationFrame(quadro) }
+    const parar = () => { cancelAnimationFrame(raf); raf = 0 }
+    redesenhar.current = () => { if (!raf) desenhar(performance.now(), false) }
 
     const mover = (e: PointerEvent) => {
-      if (e.pointerType === 'touch' && e.type === 'pointermove' && !(e.buttons & 1) && !ativo) return
+      if (e.pointerType !== 'mouse' && e.type === 'pointermove' && !ativo) return
       const r = canvas.getBoundingClientRect()
       alvo.x = e.clientX - r.left; alvo.y = e.clientY - r.top
-      if (!ativo && forca === 0) { pos.x = alvo.x; pos.y = alvo.y }
+      if (!ativo && forca < 0.02) { pos.x = alvo.x; pos.y = alvo.y }
       ativo = true
       s.rastro.push({ x: alvo.x, y: alvo.y, t: performance.now() })
       if (s.rastro.length > 60) s.rastro.shift()
-      animar()
     }
-    const soltar = (e: PointerEvent) => { if (e.pointerType !== 'mouse') { ativo = false; animar() } }
-    const sair = () => { ativo = false; animar() }
+    const soltar = (e: PointerEvent) => { if (e.pointerType !== 'mouse') ativo = false }
+    const sair = () => { ativo = false }
+    const visibilidade = () => (document.hidden ? parar() : iniciar())
+    const aoRedimensionar = () => { tamanho(); redesenhar.current() }
+    const aoTema = () => { lerCores(); redesenhar.current() }
 
-    tamanho(); desenhar()
-    const aoRedimensionar = () => { tamanho(); desenhar() }
+    lerCores(); tamanho()
+    if (ligado) iniciar(); else desenhar(performance.now(), false)
     window.addEventListener('resize', aoRedimensionar)
-    const tema = new MutationObserver(() => desenhar())
+    const tema = new MutationObserver(aoTema)
     tema.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] })
     const escuro = window.matchMedia('(prefers-color-scheme: dark)')
-    escuro.addEventListener('change', aoRedimensionar)
+    escuro.addEventListener('change', aoTema)
     if (ligado) {
       window.addEventListener('pointermove', mover, { passive: true })
       window.addEventListener('pointerdown', mover, { passive: true })
       window.addEventListener('pointerup', soltar, { passive: true })
       window.addEventListener('pointercancel', soltar, { passive: true })
       document.documentElement.addEventListener('pointerleave', sair)
+      document.addEventListener('visibilitychange', visibilidade)
     }
     return () => {
-      cancelAnimationFrame(raf); tema.disconnect(); s.rastro = []
-      window.removeEventListener('resize', aoRedimensionar); escuro.removeEventListener('change', aoRedimensionar)
+      parar(); tema.disconnect(); s.rastro = []
+      window.removeEventListener('resize', aoRedimensionar); escuro.removeEventListener('change', aoTema)
       window.removeEventListener('pointermove', mover); window.removeEventListener('pointerdown', mover)
       window.removeEventListener('pointerup', soltar); window.removeEventListener('pointercancel', soltar)
       document.documentElement.removeEventListener('pointerleave', sair)
+      document.removeEventListener('visibilitychange', visibilidade)
     }
   }, [ligado])
 

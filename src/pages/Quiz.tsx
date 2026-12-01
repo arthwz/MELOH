@@ -166,7 +166,7 @@ export default function Quiz() {
   const p = PERGUNTAS[etapa]
   return (
     <div className="relative min-h-dvh bg-cru flex flex-col overflow-hidden">
-      <FiosInterativos ref={fios} ligado={animacao} curvas={curvas} />
+      <FiosInterativos ref={fios} ligado={animacao} curvas={curvas} clima={etapa} />
       <div className="relative mx-auto w-full max-w-[1440px] px-5 pt-5 md:px-16 md:pt-0 md:h-[88px] md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
         <Link to="/" className="hidden md:block text-[28px] font-extralight tracking-[.08em] w-fit" aria-label="MELÔH, página inicial">MELÔH</Link>
         <div className="md:flex md:items-center md:gap-4">

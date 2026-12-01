@@ -169,6 +169,7 @@ export default function Produto() {
             </Sanfona>
             <Sanfona titulo="Cuidados">
               <p className="text-[13px] leading-5 text-cacau">Não molhar os metais nem usar produtos abrasivos. Limpar com pano macio, levemente umedecido com água e sabão neutro. Secar à sombra.</p>
+              <Link to="/sustentabilidade" className="inline-block mt-3 text-[13px] font-medium md:text-taupe underline underline-offset-4">Como a MELÔH pensa a durabilidade</Link>
             </Sanfona>
             <Sanfona titulo="Troca e devolução">
               <p className="text-[13px] leading-5 text-cacau">Troca em até 30 dias corridos do recebimento, por outra cor. O frete da primeira troca é por nossa conta. Devolução em até 7 dias corridos, com frete por conta da MELÔH e estorno pelo mesmo meio de pagamento. A peça deve estar sem sinais de uso, com a TAG e o saquinho de veludo.</p>

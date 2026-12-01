@@ -7,6 +7,7 @@ import Sobre from './pages/Sobre'
 import Trocas from './pages/Trocas'
 import Privacidade from './pages/Privacidade'
 import Termos from './pages/Termos'
+import Sustentabilidade from './pages/Sustentabilidade'
 import Busca from './pages/Busca'
 import Quiz from './pages/Quiz'
 import NaoEncontrada from './pages/NaoEncontrada'
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="trocas" element={<Trocas />} />
             <Route path="termos" element={<Termos />} />
             <Route path="privacidade" element={<Privacidade />} />
+            <Route path="sustentabilidade" element={<Sustentabilidade />} />
             <Route path="*" element={<NaoEncontrada />} />
           </Route>
         </Routes>

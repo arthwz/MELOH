@@ -20,6 +20,7 @@ const PAGINAS = [
   { t: 'Termos de compra', to: '/termos', chaves: 'termos pagamento pix cartao boleto parcelamento parcela entrega frete prazo' },
   { t: 'Privacidade', to: '/privacidade', chaves: 'privacidade dados lgpd cookies' },
   { t: 'Sobre a MELÔH', to: '/sobre', chaves: 'sobre historia andrea material fio forro medidas tamanho' },
+  { t: 'Sustentabilidade', to: '/sustentabilidade', chaves: 'sustentabilidade sustentavel cuidados cuidar limpar lavar durabilidade fio reciclado embalagem' },
   { t: 'Descubra a sua', to: '/quiz', chaves: 'quiz descubra duvida qual cor escolher' },
 ]
 

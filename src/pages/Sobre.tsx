@@ -69,7 +69,7 @@ export default function Sobre() {
               </div>
             ))}
           </dl>
-          <Link to="/#perguntas" className="text-[14px] font-medium text-taupe underline underline-offset-4 w-fit">Ver como cuidar da bolsa</Link>
+          <Link to="/sustentabilidade" className="text-[14px] font-medium text-taupe underline underline-offset-4 w-fit">Ver como cuidar e a página de sustentabilidade</Link>
         </div>
       </section>
 

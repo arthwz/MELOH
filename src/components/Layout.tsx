@@ -91,7 +91,7 @@ export default function Layout() {
               <Link to="/sobre">Sobre</Link><Link to="/bolsa/azul">Bolsas</Link><Link to="/#perguntas">Perguntas frequentes</Link>
             </nav>
             <nav aria-label="Ajuda" className="flex flex-col gap-2.5 text-[13px] text-rodape-suave">
-              <Link to="/termos">Pagamento</Link><Link to="/trocas">Trocas e devoluções</Link><Link to="/privacidade">Privacidade</Link><Link to="/acompanhar">Acompanhar pedido</Link>
+              <Link to="/termos">Pagamento</Link><Link to="/trocas">Trocas e devoluções</Link><Link to="/privacidade">Privacidade</Link><Link to="/sustentabilidade">Sustentabilidade</Link><Link to="/acompanhar">Acompanhar pedido</Link>
             </nav>
             <address className="not-italic col-span-2 md:col-span-1 flex flex-col gap-1.5 text-[13px] leading-[21px]">
               <span className="text-[12px] font-medium uppercase tracking-[.24em] md:tracking-[.14em] text-rodape-rotulo">Contato</span>

@@ -8,12 +8,12 @@ export interface InfoCor {
   alt: string
 }
 
-const fotos = (slug: string) => [1, 2, 3, 4, 5].map((n) => `/fotos/${slug}-${n}.jpg`)
+const fotos = (slug: string, nums = [1, 2, 3, 4, 5]) => nums.map((n) => `/fotos/${slug}-${n}.jpg`)
 
 export const CATALOGO: Record<Cor, InfoCor> = {
   Azul: { cor: 'Azul', amostra: '#2F4B6E', ferragemPadrao: 'Ônix', fotos: fotos('azul'), alt: 'Bolsa MELÔH de crochê azul com corrente ônix' },
-  Preta: { cor: 'Preta', amostra: '#1F1F1F', ferragemPadrao: 'Ônix', fotos: fotos('preta'), alt: 'Bolsa MELÔH de crochê preta com corrente ônix' },
+  Preta: { cor: 'Preta', amostra: '#1F1F1F', ferragemPadrao: 'Ônix', fotos: fotos('preta', [1, 3, 4, 5]), alt: 'Bolsa MELÔH de crochê preta com corrente ônix' },
   'Off-white': { cor: 'Off-white', amostra: '#EFE8DC', ferragemPadrao: 'Dourada', fotos: fotos('off-white'), alt: 'Bolsa MELÔH de crochê off-white com corrente dourada' },
-  Verde: { cor: 'Verde', amostra: '#4C6A53', ferragemPadrao: 'Ônix', fotos: fotos('verde'), alt: 'Bolsa MELÔH de crochê verde com corrente ônix' },
+  Verde: { cor: 'Verde', amostra: '#4C6A53', ferragemPadrao: 'Ônix', fotos: fotos('verde', [1, 2, 3, 4]), alt: 'Bolsa MELÔH de crochê verde com corrente ônix' },
   Cappuccino: { cor: 'Cappuccino', amostra: '#A68A6D', ferragemPadrao: 'Dourada', fotos: fotos('cappuccino'), alt: 'Bolsa MELÔH de crochê cappuccino com corrente dourada' },
 }

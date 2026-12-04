@@ -51,6 +51,15 @@ export function calcularTotais(
   return { subtotal, sacola, frete, descontoPix, total, parcela: Math.floor(total / PARCELAS_SEM_JUROS) } // parcela exibida; o Mercado Pago calcula as reais
 }
 
+/** Compra de teste (link escondido com código): 1 item a R$ 15, sem frete nem sacola. */
+export const PRECO_TESTE = 1500
+export function calcularTotaisTeste(pagamento: FormaPagamento): Totais {
+  const subtotal = PRECO_TESTE
+  const descontoPix = pagamento === 'pix' ? Math.round(subtotal * DESCONTO_PIX) : 0
+  const total = subtotal - descontoPix
+  return { subtotal, sacola: 0, frete: 0, descontoPix, total, parcela: Math.floor(total / PARCELAS_SEM_JUROS) }
+}
+
 export const reais = (centavos: number) =>
   (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 

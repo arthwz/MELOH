@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { calcularTotais, PRECO_SACOLA, PARCELAS_SEM_JUROS, DIAS_PRODUCAO, reais, type FormaPagamento } from '../../shared/loja'
+import { calcularTotaisTeste, calcularTotais, PRECO_SACOLA, PARCELAS_SEM_JUROS, DIAS_PRODUCAO, reais, type FormaPagamento } from '../../shared/loja'
 import { formatarCep } from '../../shared/frete'
 import Etapas from '../components/Etapas'
 import ResumoRecolhido from '../components/ResumoRecolhido'
@@ -33,14 +33,15 @@ export default function CheckoutRevisao() {
   }, [itens.length, entrega, frete, quantidade, nav])
   if (!entrega || !frete) return null
 
-  const pix = calcularTotais(itens, { frete: frete.preco, sacolaPresente, pagamento: 'pix' })
-  const cartao = calcularTotais(itens, { frete: frete.preco, sacolaPresente, pagamento: 'cartao_ou_boleto' })
+  const codigoTeste = (() => { try { return sessionStorage.getItem('meloh:codigoTeste') || undefined } catch { return undefined } })()
+  const pix = codigoTeste ? calcularTotaisTeste('pix') : calcularTotais(itens, { frete: frete.preco, sacolaPresente, pagamento: 'pix' })
+  const cartao = codigoTeste ? calcularTotaisTeste('cartao_ou_boleto') : calcularTotais(itens, { frete: frete.preco, sacolaPresente, pagamento: 'cartao_ou_boleto' })
   const t = pagamento === 'pix' ? pix : cartao
 
   async function pagar() {
     setErro(''); setEnviando(true)
     try {
-      const r = await fetch('/api/pedidos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itens, entrega, freteId: frete!.id, sacolaPresente, pagamento }) })
+      const r = await fetch('/api/pedidos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itens, entrega, freteId: frete!.id, sacolaPresente, pagamento, codigoTeste }) })
       const d = await r.json().catch(() => ({}))
       if (!r.ok || !d.checkoutUrl) throw new Error(d.erro || 'Não foi possível iniciar o pagamento.')
       sessionStorage.setItem('meloh:ultimoPedido', d.pedidoId)
@@ -65,6 +66,11 @@ export default function CheckoutRevisao() {
       <div className="mx-auto max-w-[1440px] md:px-16 md:pt-14">
         <h1 className="sr-only md:not-sr-only md:block md:text-[40px] md:leading-[48px] font-extralight tracking-[-.01em] md:mb-6">Finalizar pedido</h1>
         <div className="md:max-w-[808px]"><Etapas atual={2} /></div>
+        {codigoTeste && (
+          <p role="status" className="mx-5 md:mx-0 mt-4 md:max-w-[808px] bg-argila rounded-[2px] px-4 py-3 text-[13px] font-medium">
+            Compra de teste: 1 bolsa por R$ 15,00 (Pix R$ 13,50), sem frete. É uma cobrança real, para estornar depois.
+          </p>
+        )}
       </div>
       <div className="mx-auto max-w-[1440px] md:px-16 md:pt-8 md:pb-24 md:flex md:gap-16 md:items-start">
         <div className="px-5 pt-4 pb-2 md:hidden"><ResumoRecolhido itens={itens} /></div>

@@ -8,6 +8,7 @@ import Trocas from './pages/Trocas'
 import Privacidade from './pages/Privacidade'
 import Termos from './pages/Termos'
 import Sustentabilidade from './pages/Sustentabilidade'
+import TestePagamento from './pages/TestePagamento'
 import Busca from './pages/Busca'
 import Quiz from './pages/Quiz'
 import NaoEncontrada from './pages/NaoEncontrada'
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="checkout/entrega" element={<CheckoutEntrega />} />
             <Route path="checkout/revisao" element={<CheckoutRevisao />} />
             <Route path="pedido/:id" element={<PedidoRecebido />} />
+            <Route path="teste-pagamento" element={<TestePagamento />} />
             <Route path="pagamento-nao-concluido" element={<PagamentoNaoConcluido />} />
             <Route path="acompanhar" element={<Acompanhar />} />
             <Route path="quiz" element={<Quiz />} />

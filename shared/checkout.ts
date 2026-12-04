@@ -22,6 +22,8 @@ export interface PedidoEntrada {
   freteId: number
   sacolaPresente: boolean
   pagamento: FormaPagamento
+  /** Código do link de compra de teste (validado no servidor). */
+  codigoTeste?: string
 }
 
 export const soDigitos = (s: string) => s.replace(/\D/g, '')
@@ -88,6 +90,7 @@ export function validarPedido(p: unknown): { ok: true; pedido: PedidoEntrada } |
       freteId: x.freteId as number,
       sacolaPresente: x.sacolaPresente === true,
       pagamento: x.pagamento,
+      codigoTeste: typeof (x as { codigoTeste?: unknown }).codigoTeste === 'string' ? (x as { codigoTeste: string }).codigoTeste.slice(0, 100) : undefined,
       entrega: {
         email: e.email.trim().toLowerCase(), nome: e.nome.trim(), celular: soDigitos(e.celular), cpf: soDigitos(e.cpf),
         cep: limparCep(e.cep), rua: e.rua.trim(), numero: e.numero.trim(), complemento: (e.complemento ?? '').trim(),

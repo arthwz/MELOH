@@ -57,3 +57,17 @@ export function emailAguardandoPagamento(d: DadosEmail) {
     texto: `Oi, ${d.nome.split(/\s+/)[0]}! Seu pedido nº ${d.numero} foi registrado e aguarda o pagamento. O boleto compensa em até 3 dias úteis.\n\n${itensTexto(d)}\nTotal: ${reais(d.total)}\n\n${botao.url}\n\nMELÔH · Uma bolsa de cada vez.`,
   }
 }
+
+export function emailBolsaEnviada(d: DadosEmail & { codigoRastreio: string }) {
+  const codigo = esc(d.codigoRastreio)
+  const prazo = d.frete_prazo_dias ?? 0
+  const rastreio = 'https://rastreamento.correios.com.br/app/index.php'
+  return {
+    assunto: `Sua bolsa foi enviada · pedido nº ${d.numero}`,
+    html: layout('Sua bolsa foi enviada', `<p style="font-size:15px;line-height:24px">Oi, ${primeiroNome(d.nome)}! A sua MELÔH ficou pronta e já está a caminho${d.frete_servico ? ` pelo ${esc(d.frete_servico)}` : ''}.</p>
+<p style="font-size:15px;line-height:24px">Código de rastreio:</p>
+<p style="font-size:20px;letter-spacing:2px;font-weight:500;background:#F7F3EE;padding:12px 16px;margin:0 0 12px;text-align:center">${codigo}</p>
+<p style="font-size:14px;line-height:22px;color:#6E655B">${prazo ? `O prazo de entrega da transportadora é de até ${prazo} dias úteis. ` : ''}Para rastrear, copie o código e cole no <a href="${rastreio}" style="color:#77604A">site dos Correios</a>. A atualização pode levar até 24 horas para aparecer.</p>`, d, { texto: 'Acompanhar pedido', url: `${d.site}/pedido/${d.id}` }),
+    texto: `Oi, ${d.nome.split(/\s+/)[0]}! A sua MELÔH foi enviada${d.frete_servico ? ` pelo ${d.frete_servico}` : ''}.\n\nCódigo de rastreio: ${d.codigoRastreio}\nRastreie em: ${rastreio}\n${prazo ? `Prazo da transportadora: até ${prazo} dias úteis.\n` : ''}\n${itensTexto(d)}\n\nAcompanhe: ${d.site}/pedido/${d.id}\n\nMELÔH · Uma bolsa de cada vez.`,
+  }
+}

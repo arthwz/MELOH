@@ -6,12 +6,12 @@ import { emailAguardandoPagamento, emailBolsaEmProducao, type DadosEmail } from 
 type Db = ReturnType<typeof supabaseServidor>
 
 /** Marca o e-mail como "em envio" de forma atômica: só um processo consegue. */
-async function reservarEmail(db: Db, pedidoId: string, coluna: 'email_confirmacao_em' | 'email_aguardando_em') {
+export async function reservarEmail(db: Db, pedidoId: string, coluna: 'email_confirmacao_em' | 'email_aguardando_em' | 'email_envio_em') {
   const { data } = await db.from('pedidos').update({ [coluna]: new Date().toISOString() }).eq('id', pedidoId).is(coluna, null).select('id')
   return !!data?.length
 }
 
-async function dadosEmail(db: Db, pedidoId: string, linkBoleto?: string): Promise<(DadosEmail & { email: string }) | null> {
+export async function dadosEmail(db: Db, pedidoId: string, linkBoleto?: string): Promise<(DadosEmail & { email: string }) | null> {
   const { data: p } = await db.from('pedidos')
     .select('id,numero,nome,email,total,forma_pagamento,frete_servico,frete_prazo_dias,itens_pedido(cor,ferragem,quantidade)')
     .eq('id', pedidoId).maybeSingle()

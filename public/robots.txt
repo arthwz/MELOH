@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /loja
+Disallow: /teste-pagamento
+Disallow: /api/

@@ -19,3 +19,12 @@ test('e-mail Aguardando pagamento com boleto', () => {
   assert.match(e.html, /Ver o boleto/)
   assert.match(e.html, /https:\/\/mp\/boleto/)
 })
+
+import { emailBolsaEnviada } from '../api/_lib/emails-modelos.ts'
+test('e-mail de envio traz o código e escapa HTML', () => {
+  const e = emailBolsaEnviada({ id: 'x', numero: 1010, nome: 'Ana <b>Lia</b>', total: 49900, forma_pagamento: 'pix', frete_servico: 'PAC', frete_prazo_dias: 5, itens: [{ cor: 'Azul', ferragem: 'Ônix', quantidade: 1 }], site: 'https://usemeloh.com.br', codigoRastreio: 'AB123456789BR' })
+  assert.match(e.assunto, /enviada/)
+  assert.match(e.html, /AB123456789BR/)
+  assert.ok(!e.html.includes('<b>Lia'))
+  assert.match(e.texto, /AB123456789BR/)
+})

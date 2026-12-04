@@ -18,7 +18,8 @@ export const MEDIDAS = { largura: 25, altura: 18, profundidade: 5 } // cm
 
 // Caixa de envio de UMA bolsa (bolsa + saquinho de veludo + TAG + caixa).
 // [A CONFIRMAR] medidas e peso reais da caixa — valores provisórios.
-export const EMBALAGEM = { altura: 8, largura: 22, comprimento: 30, pesoKg: 0.6 }
+// Caixa real (9,5 × 19 × 34 cm). Peso ainda provisório.
+export const EMBALAGEM = { altura: 9.5, largura: 19, comprimento: 34, pesoKg: 0.6 }
 
 export interface ItemSacola {
   cor: Cor

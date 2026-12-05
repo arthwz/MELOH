@@ -103,9 +103,10 @@ export default function Admin() {
 
   const carregar = useCallback(async (s: string) => {
     setErro('')
-    const r = await fetch('/api/admin', { headers: { Authorization: `Bearer ${s}` } })
+    const r = await fetch('/api/admin', { headers: { Authorization: `Bearer ${encodeURIComponent(s.trim())}` } })
     const d = await r.json().catch(() => ({}))
     if (r.status === 401) { setSenha(''); try { sessionStorage.removeItem('meloh:admin') } catch { /* */ } setErro('Senha incorreta.'); return }
+    if (r.status === 429) { setSenha(''); try { sessionStorage.removeItem('meloh:admin') } catch { /* */ } setErro(d.erro || 'Muitas tentativas. Aguarde 15 minutos.'); return }
     if (!r.ok) { setErro(d.erro || 'Não foi possível carregar.'); return }
     setPedidos(d.pedidos)
   }, [])
@@ -113,7 +114,7 @@ export default function Admin() {
   useEffect(() => { if (senha) carregar(senha) }, [senha, carregar])
 
   const acao = async (id: string, a: string, codigo?: string): Promise<string | null> => {
-    const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${senha}` }, body: JSON.stringify({ id, acao: a, codigo }) })
+    const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${encodeURIComponent(senha.trim())}` }, body: JSON.stringify({ id, acao: a, codigo }) })
     const d = await r.json().catch(() => ({}))
     if (!r.ok) return '!' + (d.erro || 'Não foi possível salvar.')
     await carregar(senha)

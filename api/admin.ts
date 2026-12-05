@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { registrarAcesso } from './_lib/registro.js'
+import { ipDe, registrarAcesso } from './_lib/registro.js'
 import { timingSafeEqual } from 'node:crypto'
 import { supabaseServidor } from './_lib/supabase.js'
 import { dadosEmail, reservarEmail } from './_lib/pedidos.js'
@@ -10,17 +10,30 @@ import { emailBolsaEnviada } from './_lib/emails-modelos.js'
 // Acesso por senha (ADMIN_SENHA na Vercel), enviada no cabeçalho Authorization: Bearer <senha>.
 
 function autorizado(req: VercelRequest) {
-  const senha = process.env.ADMIN_SENHA || ''
-  const enviada = (req.headers.authorization || '').replace(/^Bearer\s+/i, '')
-  if (senha.length < 10 || enviada.length !== senha.length) return false
-  return timingSafeEqual(Buffer.from(enviada), Buffer.from(senha))
+  const senha = (process.env.ADMIN_SENHA || '').trim()
+  let enviada = (req.headers.authorization || '').replace(/^Bearer\s+/i, '')
+  try { enviada = decodeURIComponent(enviada) } catch { /* mantém como veio */ }
+  enviada = enviada.trim()
+  const a = Buffer.from(enviada), b = Buffer.from(senha)
+  if (senha.length < 6 || a.length !== b.length) return false
+  return timingSafeEqual(a, b)
 }
 
 const CAMPOS = 'id,numero,status,criado_em,pago_em,enviado_em,entregue_em,nome,email,celular,cpf,cep,rua,numero_endereco,complemento,bairro,cidade,uf,frete_servico,frete_prazo_dias,sacola_presente,forma_pagamento,total,codigo_rastreio,email_envio_em,devolucao_pedida_em,devolucao_tipo,devolucao_mensagem,itens_pedido(cor,ferragem,quantidade)'
 
+// Com senha curta, limita tentativas: 5 erros do mesmo IP (ou 30 no total) em 15 min bloqueiam o acesso.
+async function bloqueado(req: VercelRequest) {
+  const desde = new Date(Date.now() - 15 * 60e3).toISOString()
+  const base = () => supabaseServidor().from('registros_acesso').select('em', { count: 'exact', head: true })
+    .eq('acao', 'loja_senha_errada').gte('em', desde)
+  const [doIp, total] = await Promise.all([base().eq('ip', ipDe(req)), base()])
+  return (doIp.count ?? 0) >= 5 || (total.count ?? 0) >= 30
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Robots-Tag', 'noindex')
+  if (await bloqueado(req)) return res.status(429).json({ erro: 'Muitas tentativas erradas. Aguarde 15 minutos e tente de novo.' })
   await registrarAcesso(req, autorizado(req) ? `loja_${req.method}` : 'loja_senha_errada')
   if (!autorizado(req)) {
     await new Promise((r) => setTimeout(r, 800)) // atrasa tentativas de adivinhar a senha

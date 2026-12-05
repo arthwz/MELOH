@@ -121,7 +121,7 @@ export default function Quiz() {
         </div>
         <div className="mx-auto max-w-[1160px] md:px-16 md:pb-16 flex flex-col md:flex-row md:items-center gap-0 md:gap-20">
           <div className="px-5 md:px-0 md:w-[520px] shrink-0">
-            <Foto src={`/fotos/${slugCor(cor)}-1.jpg`} alt={CATALOGO[cor].alt} className="h-[300px] md:h-[620px] rounded-[2px]" />
+            <Foto src={CATALOGO[cor].fotos[0]} alt={CATALOGO[cor].alt} className="h-[300px] md:h-[620px] rounded-[2px]" />
           </div>
           <div className="flex-1 flex flex-col">
             <div className="px-5 pt-6 pb-2 md:p-0 flex flex-col gap-3">

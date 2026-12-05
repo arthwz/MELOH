@@ -94,7 +94,7 @@ export default function Busca() {
                   {bolsas.map((c) => (
                     <li key={c}>
                       <Link to={`/bolsa/${slugCor(c)}`} className="border border-areia rounded-[2px] p-3 flex gap-4 items-center hover:border-grafite">
-                        <Foto src={`/fotos/${slugCor(c)}-1.jpg`} alt="" className="w-[88px] h-[110px] rounded-[2px] shrink-0" />
+                        <Foto src={CATALOGO[c].fotos[0]} alt="" className="w-[88px] h-[110px] rounded-[2px] shrink-0" />
                         <span className="flex flex-col gap-1">
                           <span className="text-[16px] font-medium">MELÔH {c}</span>
                           <span className="text-[13px]">{reais(PRECO_BOLSA).replace(',00', '')} · Pix {pix}</span>

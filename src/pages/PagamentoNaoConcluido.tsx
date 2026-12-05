@@ -1,10 +1,11 @@
+import { CATALOGO } from '../data/catalogo'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import CabecalhoPagina from '../components/CabecalhoPagina'
 import Etapas from '../components/Etapas'
 import Foto from '../components/Foto'
 import { Atencao } from '../components/Ilustracoes'
-import { reais, slugCor, type Cor } from '../../shared/loja'
+import { reais, type Cor } from '../../shared/loja'
 
 interface Resumo { numero: number; total: number; itens_pedido: { cor: Cor; ferragem: string; quantidade: number }[] }
 
@@ -44,7 +45,7 @@ export default function PagamentoNaoConcluido() {
           </div>
           {p && item && (
             <div className="border border-areia rounded-[2px] p-3.5 flex items-center gap-3.5">
-              <Foto src={`/fotos/${slugCor(item.cor)}-1.jpg`} alt="" className="size-14 rounded-[2px] shrink-0" />
+              <Foto src={CATALOGO[item.cor].fotos[0]} alt="" className="size-14 rounded-[2px] shrink-0" />
               <div className="flex flex-col gap-0.5">
                 <p className="text-[13px] font-medium">{qtd} {qtd === 1 ? 'bolsa' : 'bolsas'} MELÔH · {item.cor} · {item.ferragem}{p.itens_pedido.length > 1 ? ' e outras' : ''}</p>
                 <p className="text-[12px] text-cacau">Pedido nº {p.numero} · {reais(p.total)}</p>

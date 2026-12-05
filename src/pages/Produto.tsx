@@ -67,7 +67,7 @@ export default function Produto() {
             <div ref={trilho} className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] h-[470px] md:h-[820px]"
               onScroll={(e) => { const t = e.currentTarget; setFoto(Math.round(t.scrollLeft / t.clientWidth)) }}>
               {info.fotos.map((f, i) => (
-                <Foto key={f} src={f} alt={i === 0 ? info.alt : `${info.alt}, foto ${i + 1}`} className="snap-start shrink-0 w-full h-full" />
+                <Foto key={f} src={f} alt={f.endsWith('-modelo.jpg') ? `Modelo usando a ${info.alt.charAt(0).toLowerCase()}${info.alt.slice(1)}, no ombro` : i === 0 ? info.alt : `${info.alt}, foto ${i + 1}`} className="snap-start shrink-0 w-full h-full" />
               ))}
             </div>
             <button onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))} aria-label="Voltar"

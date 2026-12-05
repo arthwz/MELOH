@@ -43,26 +43,44 @@ const Fechar = ({ onClick }: { onClick: () => void }) => (
 )
 
 /** "Sua trajetória": as curvas deixadas pelas respostas, ou uma curva padrão sem animação. */
-function Trajetoria({ curvas }: { curvas: Curva[] }) {
-  const pts = curvas.flat()
-  if (pts.length < 2) {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 350 70" className="w-full h-[70px] text-taupe" fill="none">
-        <path d="M10 55 C 80 5, 120 65, 175 35 S 280 10, 340 25" stroke="currentColor" strokeWidth="1.2" />
-      </svg>
-    )
+/**
+ * "Sua trajetória": um fio contínuo e suave que passa por um ponto por resposta.
+ * A altura de cada ponto vem da opção escolhida, então cada combinação desenha uma curva diferente.
+ * Três fios finos acompanham o principal, como fios de malha; o desenho aparece aos poucos.
+ */
+function Trajetoria({ respostas, animar }: { respostas: number[]; animar: boolean }) {
+  const W = 350, H = 110, mx = 18
+  const pts = respostas.map((r, i) => {
+    const n = PERGUNTAS[i].opcoes.length
+    const t = n > 1 ? r / (n - 1) : 0.5
+    return [mx + (i * (W - 2 * mx)) / Math.max(1, respostas.length - 1), 22 + t * (H - 44)] as const
+  })
+  // Catmull-Rom → Bézier: curva que passa por todos os pontos, sem quinas
+  const caminho = (dy: number) => {
+    const q = pts.map(([x, y]) => [x, y + dy] as const)
+    let d = `M${q[0][0]},${q[0][1]}`
+    for (let i = 0; i < q.length - 1; i++) {
+      const p0 = q[i - 1] ?? q[i], p1 = q[i], p2 = q[i + 1], p3 = q[i + 2] ?? p2
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6]
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]
+      d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`
+    }
+    return d
   }
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1])
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  const sx = (x: number) => 8 + ((x - x0) / (x1 - x0 || 1)) * 334, sy = (y: number) => 8 + ((y - y0) / (y1 - y0 || 1)) * 80
+  const fios = [-6, -3, 3, 6]
   return (
-    <svg aria-hidden="true" viewBox="0 0 350 96" className="w-full h-[96px] text-taupe" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      {curvas.map((c, i) => (
-        <g key={i}>
-          <polyline points={c.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ')} stroke="currentColor" strokeWidth="1.2" opacity={0.5 + i * 0.15} />
-          <circle cx={sx(c[c.length - 1][0])} cy={sy(c[c.length - 1][1])} r="3" fill="currentColor" />
-        </g>
-      ))}
+    <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} className="w-full h-[110px] text-taupe" fill="none" strokeLinecap="round">
+      <style>{`.traj-fio{stroke-dasharray:600;stroke-dashoffset:0}.traj-anim .traj-fio{animation:traj-desenha 1.6s cubic-bezier(.4,0,.2,1) both}.traj-anim .traj-ponto{animation:traj-ponto .4s ease both}@keyframes traj-desenha{from{stroke-dashoffset:600}}@keyframes traj-ponto{from{opacity:0;transform:scale(.4)}}`}</style>
+      <g className={animar ? 'traj-anim' : ''}>
+        {fios.map((dy, i) => <path key={dy} className="traj-fio" d={caminho(dy)} stroke="var(--c-areia)" strokeWidth="1" style={{ animationDelay: `${i * 0.08}s` }} />)}
+        <path className="traj-fio" d={caminho(0)} stroke="currentColor" strokeWidth="1.6" />
+        {pts.map(([x, y], i) => (
+          <g key={i} className="traj-ponto" style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${0.3 + i * 0.35}s` }}>
+            <circle cx={x} cy={y} r="7" fill="var(--c-cru)" stroke="currentColor" strokeWidth="1.2" />
+            <circle cx={x} cy={y} r="2.6" fill="currentColor" />
+          </g>
+        ))}
+      </g>
     </svg>
   )
 }
@@ -138,7 +156,7 @@ export default function Quiz() {
             </div>
             <div className="px-5 pt-4 pb-2 md:px-0 flex flex-col gap-2.5">
               <h2 className="rotulo !text-taupe">Sua trajetória</h2>
-              <Trajetoria curvas={curvas} />
+              <Trajetoria respostas={respostas} animar={animacao} />
               <ul className="flex flex-wrap gap-2">
                 {escolhidas.map((o) => <li key={o.t} className="px-3 py-1.5 rounded-xl border border-areia text-[12px] text-cacau">{o.t}</li>)}
               </ul>

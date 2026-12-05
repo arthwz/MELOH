@@ -11,6 +11,7 @@ interface Pedido {
   cep: string | null; rua: string | null; numero_endereco: string | null; complemento: string | null; bairro: string | null; cidade: string | null; uf: string | null
   frete_servico: string | null; frete_prazo_dias: number | null; sacola_presente: boolean; forma_pagamento: string; total: number
   codigo_rastreio: string | null; email_envio_em: string | null
+  devolucao_pedida_em: string | null; devolucao_tipo: 'arrependimento' | 'troca' | null; devolucao_mensagem: string | null
   itens_pedido: { cor: string; ferragem: string; quantidade: number }[]
 }
 
@@ -40,6 +41,13 @@ function CartaoPedido({ p, acao }: { p: Pedido; acao: (id: string, a: string, co
         <h2 className="text-[16px] font-medium">Pedido nº {p.numero} <span className="text-cacau font-normal text-[13px]">· {data(p.pago_em || p.criado_em)}</span></h2>
         <span className={`text-[12px] font-medium px-2 py-1 rounded-[2px] ${p.status === 'pago' ? 'bg-grafite text-cru' : 'bg-argila'}`}>{ROTULO[p.status]}</span>
       </div>
+      {p.devolucao_pedida_em && (
+        <div role="note" className="border-[1.5px] border-erro rounded-[2px] p-3 text-[13px] leading-[20px]">
+          <p className="font-medium text-erro">{p.devolucao_tipo === 'troca' ? 'Troca pedida' : 'Desistência pedida (7 dias)'} em {data(p.devolucao_pedida_em)}</p>
+          {p.devolucao_mensagem && <p className="mt-1">“{p.devolucao_mensagem}”</p>}
+          <p className="mt-1 text-cacau">Responda em até 5 dias. {p.devolucao_tipo === 'troca' ? 'Combine a nova cor e mande o código de postagem.' : 'Mande o código de postagem (frete por conta da loja) e devolva o valor total pago, com o frete, no Mercado Pago.'}</p>
+        </div>
+      )}
       <ul className="text-[14px] leading-[22px]">
         {p.itens_pedido.map((i) => <li key={i.cor + i.ferragem}><strong className="font-medium">{i.quantidade}× {i.cor}</strong> · ferragem {i.ferragem.toLowerCase()}</li>)}
         {p.sacola_presente && <li className="text-taupe font-medium">+ sacola de presente</li>}

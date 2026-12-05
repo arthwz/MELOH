@@ -121,7 +121,7 @@ export default function Busca() {
             )}
             <div className="bg-linho rounded-[2px] px-4 py-3.5 flex flex-col gap-1">
               <p className="text-[13px] font-medium">Não achou o que procurava?</p>
-              <p className="text-[12px] text-cacau">Chame no <a href="https://instagram.com/usemeloh" target="_blank" rel="noreferrer" className="underline underline-offset-2">direct @usemeloh</a>. Respondemos em até 12 horas.</p>
+              <p className="text-[12px] text-cacau">Chame no <a href="https://instagram.com/usemeloh" target="_blank" rel="noreferrer" className="underline underline-offset-2">direct @usemeloh</a>. Respondemos em até 5 dias, normalmente no mesmo dia.</p>
             </div>
           </>
         )}

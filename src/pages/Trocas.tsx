@@ -1,21 +1,26 @@
 import { useEffect } from 'react'
 import { DIAS_PRODUCAO } from '../../shared/loja'
 
+const DESISTENCIA = [
+  'Você não precisa explicar o motivo.',
+  'Devolvemos o valor total pago: bolsa, sacola de presente e frete de entrega.',
+  'O frete para devolver a bolsa é por conta da MELÔH. Mandamos o código de postagem.',
+]
 const CONDICOES = [
   'A bolsa precisa estar em perfeito estado, sem sinais de uso.',
   'Devolva com a TAG e o saquinho de veludo.',
-  'Envie em até 3 dias úteis depois de receber o código de troca ou devolução.',
+  'Envie em até 3 dias úteis depois de receber o código de troca.',
 ]
 const PASSOS = [
-  { t: 'Fale com a gente', d: 'Chame a MELÔH no direct do Instagram dentro do prazo.' },
-  { t: 'Receba o código', d: 'A MELÔH gera o código de troca ou devolução e envia para você.' },
-  { t: 'Envie a bolsa', d: 'Em até 3 dias úteis depois de receber o código.' },
-  { t: 'Troca ou estorno', d: 'Confirmamos o recebimento e concluímos o seu pedido.' },
+  { t: 'Peça pelo site', d: 'Na página do seu pedido, toque em “Quero devolver ou trocar”. Se preferir, escreva para usemeloh@gmail.com ou chame no direct @usemeloh.' },
+  { t: 'Receba o código', d: 'Respondemos em até 5 dias, normalmente no mesmo dia, com o código de postagem.' },
+  { t: 'Envie a bolsa', d: 'Poste a bolsa nos Correios com o código. Não há custo para você.' },
+  { t: 'Troca ou devolução do valor', d: 'Confirmamos o recebimento e concluímos o seu pedido.' },
 ]
 const ESTORNO = [
-  { t: 'Pix ou transferência', d: 'Na conta que você informar.' },
-  { t: 'Cartão de crédito', d: 'Crédito na próxima fatura, em 30 a 60 dias.' },
-  { t: 'Boleto', d: 'A MELÔH devolve o valor diretamente, na conta que você informar.' },
+  { t: 'Pix', d: 'O valor volta para a conta de onde saiu o Pix.' },
+  { t: 'Cartão de crédito', d: 'Pedimos o estorno na hora. O crédito aparece na fatura conforme o prazo do seu banco.' },
+  { t: 'Boleto', d: 'A MELÔH devolve o valor na conta que você informar.' },
 ]
 
 function Bloco({ rotulo, titulo, children, className = '' }: { rotulo: string; titulo: string; children: React.ReactNode; className?: string }) {
@@ -46,7 +51,7 @@ export default function Trocas() {
           <p className="text-[14px] leading-[22px] text-cacau">Cada bolsa MELÔH é feita à mão e sob encomenda. Aqui está o que você precisa saber para trocar ou devolver.</p>
         </div>
         <dl className="px-5 pb-8 md:p-0 grid grid-cols-2 gap-3 md:gap-3.5 md:w-[560px] shrink-0">
-          {[{ r: 'Troca', n: 30 }, { r: 'Devolução', n: 7 }].map((p) => (
+          {[{ r: 'Troca de cor', n: 30 }, { r: 'Desistência', n: 7 }].map((p) => (
             <div key={p.r} className="bg-linho border border-fio rounded-[2px] px-4 py-5 flex flex-col gap-1.5">
               <dt className="rotulo !text-taupe">{p.r}</dt>
               <dd className="flex flex-col gap-1.5">
@@ -61,11 +66,17 @@ export default function Trocas() {
       <div className="grid md:grid-cols-2 md:gap-x-16 md:mt-20 border-t border-fio md:border-0">
         {/* Coluna esquerda */}
         <div className="divide-y divide-fio">
-          <Bloco rotulo="Condições" titulo="Para trocar ou devolver" className="md:pt-0">
+          <Bloco rotulo="Desistência · 7 dias" titulo="Mudou de ideia?" className="md:pt-0">
+            <p className="text-[13px] leading-[20px] text-cacau">Você pode desistir da compra em até 7 dias corridos depois de receber a bolsa, como garante o Código de Defesa do Consumidor.</p>
+            <ul className="flex flex-col gap-3">
+              {DESISTENCIA.map((c) => <li key={c} className="flex gap-3 text-[13px] leading-[20px]"><Check />{c}</li>)}
+            </ul>
+          </Bloco>
+          <Bloco rotulo="Troca · 30 dias" titulo="Para trocar de cor">
             <ul className="flex flex-col gap-3">
               {CONDICOES.map((c) => <li key={c} className="flex gap-3 text-[13px] leading-[20px]"><Check />{c}</li>)}
             </ul>
-            <p className="text-[12px] leading-[18px] text-cacau">Passado esse prazo, a MELÔH não tem obrigação de aceitar o envio.</p>
+            <p className="text-[12px] leading-[18px] text-cacau">Essas condições valem para a troca. A desistência em 7 dias não tem condições.</p>
           </Bloco>
           <Bloco rotulo="Como pedir" titulo="Passo a passo">
             <ol className="flex flex-col gap-5">
@@ -90,15 +101,15 @@ export default function Trocas() {
 
         {/* Coluna direita */}
         <div className="divide-y divide-fio border-t border-fio md:border-0">
-          <Bloco rotulo="Troca" titulo="Como funciona" className="md:pt-0">
+          <Bloco rotulo="Troca" titulo="Como funciona a troca" className="md:pt-0">
             <ul className="flex flex-col gap-3">
               {['Você pode trocar por outra cor.', 'O frete da primeira troca é por conta da MELÔH.'].map((t) => (
                 <li key={t} className="flex gap-3 text-[13px] leading-[20px]"><span aria-hidden="true" className="w-[18px] shrink-0 grid place-items-center"><span className="size-1 rounded-full bg-taupe" /></span>{t}</li>
               ))}
             </ul>
           </Bloco>
-          <Bloco rotulo="Devolução" titulo="Como você recebe o estorno">
-            <p className="text-[13px] leading-[20px] text-cacau">O valor volta pela mesma forma de pagamento da compra.</p>
+          <Bloco rotulo="Desistência" titulo="Como você recebe o valor de volta">
+            <p className="text-[13px] leading-[20px] text-cacau">O valor volta integral, pela mesma forma de pagamento da compra, assim que a bolsa chegar.</p>
             <dl className="divide-y divide-fio">
               {ESTORNO.map((e) => (
                 <div key={e.t} className="py-3.5 flex flex-col gap-1">
@@ -107,11 +118,11 @@ export default function Trocas() {
                 </div>
               ))}
             </dl>
-            <p className="text-[12px] leading-[18px] text-cacau">Frete da devolução: por conta da MELÔH.</p>
+
           </Bloco>
           <div className="bg-linho md:bg-transparent px-5 pt-6 pb-8 md:px-0 flex flex-col gap-3 items-center">
             <a href="https://instagram.com/usemeloh" target="_blank" rel="noreferrer" className="btn btn-principal w-full">Falar no Instagram</a>
-            <p className="text-[12px] text-cacau">Atendimento pelo direct do @usemeloh.</p>
+            <p className="text-[12px] text-cacau text-center">Também pelo e-mail usemeloh@gmail.com. Respondemos em até 5 dias.</p>
           </div>
         </div>
       </div>

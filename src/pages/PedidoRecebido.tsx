@@ -1,3 +1,4 @@
+import PedirDevolucao from '../components/PedirDevolucao'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { reais, DIAS_PRODUCAO } from '../../shared/loja'
@@ -9,7 +10,7 @@ import { checkout } from '../state/checkout'
 interface Resumo {
   numero: number; status: string; forma_pagamento: 'pix' | 'cartao_ou_boleto'; total: number
   frete_servico: string | null; frete_prazo_dias: number | null
-  codigo_rastreio: string | null; criado_em: string; pago_em: string | null; enviado_em: string | null; entregue_em: string | null
+  codigo_rastreio: string | null; devolucao_pedida_em?: string | null; devolucao_tipo?: string | null; criado_em: string; pago_em: string | null; enviado_em: string | null; entregue_em: string | null
   itens_pedido: { cor: string; ferragem: string; quantidade: number }[]
 }
 
@@ -121,6 +122,8 @@ export default function PedidoRecebido() {
             <h2 className="text-[15px] font-medium">Quer acompanhar o pedido?</h2>
             <p className="text-[13px] leading-5 text-cacau">Guarde o número <strong className="font-medium text-grafite">{p.numero}</strong>. Com ele e o seu e-mail, você vê o andamento a qualquer momento em <Link to="/acompanhar" className="underline underline-offset-2">Acompanhar pedido</Link>.</p>
           </section>
+
+          {pago && <PedirDevolucao id={id!} jaPedido={!!p.devolucao_pedida_em} tipoPedido={p.devolucao_tipo} />}
 
           <section className="px-5 md:px-0 py-6 flex flex-col gap-3 border-b border-fio">
             <h2 className="text-[15px] font-medium">Dúvidas sobre o pedido?</h2>

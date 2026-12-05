@@ -15,7 +15,7 @@ function autorizado(req: VercelRequest) {
   return timingSafeEqual(Buffer.from(enviada), Buffer.from(senha))
 }
 
-const CAMPOS = 'id,numero,status,criado_em,pago_em,enviado_em,entregue_em,nome,email,celular,cpf,cep,rua,numero_endereco,complemento,bairro,cidade,uf,frete_servico,frete_prazo_dias,sacola_presente,forma_pagamento,total,codigo_rastreio,email_envio_em,itens_pedido(cor,ferragem,quantidade)'
+const CAMPOS = 'id,numero,status,criado_em,pago_em,enviado_em,entregue_em,nome,email,celular,cpf,cep,rua,numero_endereco,complemento,bairro,cidade,uf,frete_servico,frete_prazo_dias,sacola_presente,forma_pagamento,total,codigo_rastreio,email_envio_em,devolucao_pedida_em,devolucao_tipo,devolucao_mensagem,itens_pedido(cor,ferragem,quantidade)'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store')

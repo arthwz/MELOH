@@ -71,3 +71,28 @@ export function emailBolsaEnviada(d: DadosEmail & { codigoRastreio: string }) {
     texto: `Oi, ${d.nome.split(/\s+/)[0]}! A sua MELÔH foi enviada${d.frete_servico ? ` pelo ${d.frete_servico}` : ''}.\n\nCódigo de rastreio: ${d.codigoRastreio}\nRastreie em: ${rastreio}\n${prazo ? `Prazo da transportadora: até ${prazo} dias úteis.\n` : ''}\n${itensTexto(d)}\n\nAcompanhe: ${d.site}/pedido/${d.id}\n\nMELÔH · Uma bolsa de cada vez.`,
   }
 }
+
+export function emailDevolucaoRecebida(d: DadosEmail & { tipo: 'arrependimento' | 'troca' }) {
+  const arrep = d.tipo === 'arrependimento'
+  const titulo = arrep ? 'Recebemos o seu pedido de devolução' : 'Recebemos o seu pedido de troca'
+  const corpo = arrep
+    ? `<p style="font-size:15px;line-height:24px">Oi, ${primeiroNome(d.nome)}! Recebemos o seu pedido para desistir da compra. Em até 5 dias (normalmente no mesmo dia) mandamos o código para você postar a bolsa nos Correios, sem custo.</p>
+<p style="font-size:15px;line-height:24px">Assim que a bolsa chegar, devolvemos o valor total pago, incluindo o frete, pela mesma forma de pagamento.</p>`
+    : `<p style="font-size:15px;line-height:24px">Oi, ${primeiroNome(d.nome)}! Recebemos o seu pedido de troca. Em até 5 dias (normalmente no mesmo dia) falamos com você para combinar a nova cor e mandar o código de postagem.</p>`
+  return {
+    assunto: `${arrep ? 'Devolução' : 'Troca'} solicitada · pedido nº ${d.numero}`,
+    html: layout(titulo, corpo, d, { texto: 'Ver o pedido', url: `${d.site}/pedido/${d.id}` }),
+    texto: `Oi, ${d.nome.split(/\s+/)[0]}! ${arrep ? 'Recebemos o seu pedido para desistir da compra. Em até 5 dias mandamos o código para postar a bolsa, sem custo. Devolvemos o valor total pago, incluindo o frete, pela mesma forma de pagamento.' : 'Recebemos o seu pedido de troca. Em até 5 dias falamos com você para combinar a nova cor e o envio.'}\n\nPedido nº ${d.numero}\n${d.site}/pedido/${d.id}\n\nMELÔH · Uma bolsa de cada vez.`,
+  }
+}
+
+export function emailDevolucaoParaLoja(d: DadosEmail & { tipo: 'arrependimento' | 'troca'; mensagem: string; email: string; celular?: string | null }) {
+  const t = d.tipo === 'arrependimento' ? 'DESISTÊNCIA (arrependimento, 7 dias)' : 'TROCA de cor'
+  return {
+    assunto: `[Loja] ${d.tipo === 'arrependimento' ? 'Desistência' : 'Troca'} pedida · pedido nº ${d.numero}`,
+    html: layout(`Pedido de ${d.tipo === 'arrependimento' ? 'desistência' : 'troca'}`, `<p style="font-size:15px;line-height:24px"><strong>${t}</strong><br>${esc(d.nome)} · ${esc(d.email)}${d.celular ? ` · ${esc(d.celular)}` : ''}</p>
+${d.mensagem ? `<p style="font-size:14px;line-height:22px;background:#F7F3EE;padding:12px">${esc(d.mensagem)}</p>` : ''}
+<p style="font-size:13px;line-height:20px;color:#6E655B">Responda em até 5 dias. Na desistência, a devolução do valor é total (bolsa e frete) e o frete de volta é por conta da loja.</p>`, d, { texto: 'Abrir a área da loja', url: `${d.site}/loja` }),
+    texto: `${t}\nPedido nº ${d.numero}\n${d.nome} · ${d.email}${d.celular ? ` · ${d.celular}` : ''}\n${d.mensagem ? `\nMensagem: ${d.mensagem}\n` : ''}\nResponda em até 5 dias. ${d.site}/loja`,
+  }
+}

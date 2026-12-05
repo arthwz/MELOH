@@ -31,7 +31,7 @@ export default function Sustentabilidade() {
         <div className="px-5 pt-8 pb-6 md:p-0 flex flex-col gap-3.5 flex-1">
           <p className="rotulo !text-taupe">Compromisso, sem exagero</p>
           <h1 className="text-[34px] leading-[42px] md:text-[40px] md:leading-[48px] font-extralight">Feita devagar, para durar.</h1>
-          <p className="text-[14px] leading-[22px] md:text-[15px] md:leading-[24px] text-cacau">A MELÔH não é uma marca 100% sustentável, e não vamos dizer que é. Mas cada bolsa nasce de escolhas que pesam menos: feita à mão, sob encomenda e pensada para ser usada por muito tempo.</p>
+          <p className="text-[14px] leading-[22px] md:text-[15px] md:leading-[24px] text-cacau">A MELÔH não é uma marca 100% sustentável, e não vamos dizer que é. O que dá para dizer com segurança: cada bolsa é feita à mão, só depois do pedido, e pensada para ser usada por muito tempo.</p>
         </div>
         <div className="px-5 pb-8 md:p-0 md:w-[600px] shrink-0">
           <Foto src="/fotos/instagram-4.jpg" alt="Detalhe do crochê azul, da corrente e da plaquinha MELÔH" className="h-[280px] md:h-[440px] rounded-[2px]" />
@@ -70,7 +70,7 @@ export default function Sustentabilidade() {
           <section className="bg-linho px-5 py-8 md:p-6 md:rounded-[2px] flex flex-col gap-3">
             <p className="rotulo !text-taupe">Sobre o fio</p>
             <h2 className="text-[22px] leading-[28px] font-light">De onde vem o fio de malha</h2>
-            <p className="text-[13px] leading-[21px] text-cacau">O fio de malha é premium, de 36 mm, cortado de malha nova, sem emendas e com espessura uniforme, o que evita desperdício na hora de crochetar. A composição é 65% poliéster e 35% viscose, com tratamento antipilling, que reduz as bolinhas com o uso. Não é um fio reciclado, e preferimos dizer isso com clareza.</p>
+            <p className="text-[13px] leading-[21px] text-cacau">O fio de malha é premium, de 36 mm. A composição é 65% poliéster e 35% viscose, com tratamento antipilling, que reduz as bolinhas com o uso. Não é um fio reciclado, e preferimos dizer isso com clareza.</p>
           </section>
           {/* Fecho */}
           <div className="px-5 pt-8 pb-10 md:px-0 md:pt-6 flex flex-col gap-3.5 items-center border-t border-fio md:border-0">

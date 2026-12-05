@@ -54,7 +54,7 @@ export default function PagamentoNaoConcluido() {
           <div className="pt-2 flex flex-col gap-3">
             <Link to="/checkout/revisao" className="btn btn-principal">Tentar pagar de novo</Link>
             <Link to="/checkout/revisao#pagamento" className="btn btn-contorno">Escolher outra forma de pagamento</Link>
-            <p className="text-[13px] leading-[20px] text-taupe">Precisa de ajuda? Fale no <a href="https://instagram.com/usemeloh" target="_blank" rel="noreferrer" className="underline underline-offset-2">direct do Instagram @usemeloh</a>. Respondemos em até 12 horas.</p>
+            <p className="text-[13px] leading-[20px] text-taupe">Precisa de ajuda? Fale no <a href="https://instagram.com/usemeloh" target="_blank" rel="noreferrer" className="underline underline-offset-2">direct do Instagram @usemeloh</a>. Respondemos em até 5 dias, normalmente no mesmo dia.</p>
           </div>
         </div>
       </div>

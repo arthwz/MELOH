@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { registrarAcesso } from './_lib/registro.js'
 import { supabaseServidor } from './_lib/supabase.js'
 import { dadosEmail } from './_lib/pedidos.js'
 import { enviarEmail } from './_lib/email.js'
@@ -11,6 +12,7 @@ const LOJA = process.env.EMAIL_LOJA || 'usemeloh@gmail.com'
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ erro: 'Use POST' })
+  await registrarAcesso(req, 'pedir_devolucao')
   const { id, tipo, mensagem } = (req.body ?? {}) as { id?: string; tipo?: string; mensagem?: string }
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ erro: 'Pedido inválido.' })
   if (tipo !== 'arrependimento' && tipo !== 'troca') return res.status(400).json({ erro: 'Escolha devolução ou troca.' })

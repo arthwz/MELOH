@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { registrarAcesso } from './_lib/registro.js'
 import { supabaseServidor } from './_lib/supabase.js'
 import { emailValido } from '../shared/checkout.js'
 
@@ -7,6 +8,7 @@ import { emailValido } from '../shared/checkout.js'
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ erro: 'Use POST' })
+  await registrarAcesso(req, 'acompanhar_pedido')
   const { numero, email } = (req.body ?? {}) as { numero?: unknown; email?: unknown }
   const n = Number(String(numero ?? '').replace(/\D/g, ''))
   const e = String(email ?? '').trim().toLowerCase()

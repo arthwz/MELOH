@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { registrarAcesso } from './_lib/registro.js'
 import { timingSafeEqual } from 'node:crypto'
 import { calcularTotais, calcularTotaisTeste, PRECO_BOLSA, PRECO_SACOLA, PRECO_TESTE, DESCONTO_PIX } from '../shared/loja.js'
 import { validarPedido } from '../shared/checkout.js'
@@ -12,6 +13,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ erro: 'Use POST' })
 
+  await registrarAcesso(req, 'criar_pedido')
   const v = validarPedido(req.body)
   if (!v.ok) return res.status(400).json({ erro: v.erro })
   const p = v.pedido

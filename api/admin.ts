@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { registrarAcesso } from './_lib/registro.js'
 import { timingSafeEqual } from 'node:crypto'
 import { supabaseServidor } from './_lib/supabase.js'
 import { dadosEmail, reservarEmail } from './_lib/pedidos.js'
@@ -20,6 +21,7 @@ const CAMPOS = 'id,numero,status,criado_em,pago_em,enviado_em,entregue_em,nome,e
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Robots-Tag', 'noindex')
+  await registrarAcesso(req, autorizado(req) ? `loja_${req.method}` : 'loja_senha_errada')
   if (!autorizado(req)) {
     await new Promise((r) => setTimeout(r, 800)) // atrasa tentativas de adivinhar a senha
     return res.status(401).json({ erro: 'Senha incorreta.' })

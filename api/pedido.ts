@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { registrarAcesso } from './_lib/registro.js'
 import { supabaseServidor } from './_lib/supabase.js'
 import { obterOrder } from './_lib/mercadopago.js'
 import { sincronizarPedido } from './_lib/pedidos.js'
@@ -13,6 +14,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const db = supabaseServidor()
   const campos = 'id,numero,status,forma_pagamento,subtotal,frete_valor,frete_servico,frete_prazo_dias,valor_sacola,desconto_pix,total,mp_order_id,codigo_rastreio,criado_em,pago_em,enviado_em,entregue_em, itens_pedido(cor,ferragem,quantidade),devolucao_pedida_em,devolucao_tipo'
+  await registrarAcesso(req, 'consultar_pedido')
   let { data: pedido } = await db.from('pedidos').select(campos).eq('id', id).maybeSingle()
   if (!pedido) return res.status(404).json({ erro: 'Pedido não encontrado.' })
 
